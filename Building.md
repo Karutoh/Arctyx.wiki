@@ -6,20 +6,8 @@ ArctyxTools is a CMake project. The compiler, architecture plugins, and language
 
 - CMake 3.18.4 or newer
 - A C++20 compiler
-- [Event Horizon Suite](https://github.com/Karutoh/EHS)
 
-### Linux host
-
-CMake looks for EHS under `~/.local`:
-
-- includes: `~/.local/include`
-- libraries: `~/.local/lib` and `~/.local/bin`
-
-The Linux link also needs `xcb`, `xcb-cursor`, `xcb-xfixes`, `xcb-xinput`, `z`, and `asound`.
-
-### Windows host
-
-CMake looks for EHS under `%USERPROFILE%/EHS`.
+The EHS sources used by the compiler live in `third_party/ehs`.
 
 ## Configure and build
 
@@ -51,12 +39,11 @@ ArctyxTools loads plugins from the directory that contains the executable. Studi
 
 ## Runtime library path
 
-On Linux, put the build directory on `LD_LIBRARY_PATH` so `ArctyxTools` can load `libArctyx.so`:
+Linux and macOS builds load `libArctyx` from the directory that contains `ArctyxTools`. Release archives already use that layout.
 
-```bash
-export LD_LIBRARY_PATH="$PWD/build:$LD_LIBRARY_PATH"
-./build/ArctyxTools ...
-```
+## Releases
+
+Push a `v*` tag to build Linux, Windows, and macOS packages on GitHub and attach them to the matching GitHub Release. Each package contains `ArctyxTools`, the compiler library, plugins, and `std/`.
 
 ## Plugins
 
