@@ -100,7 +100,7 @@ UInt_64 Bump()
 }
 ```
 
-A `Static` local is initialized once and keeps its value across calls. See [Visibility, Static, and Const](Visibility-Static-and-Const.md).
+A `Static` local is initialized once and keeps its value across calls. See [Visibility, Static, and Const](Visibility-Static-and-Const).
 
 ## Recursion and nested calls
 
@@ -112,8 +112,8 @@ Calls may nest. Arguments are evaluated and spilled so later argument evaluation
 UInt_64 addr = FnAddr(Add)
 ```
 
-`FnAddr` yields the absolute address of a function. See [Foreign Functions](Foreign-Functions.md).
+`FnAddr` yields the absolute address of a function. See [Foreign Functions](Foreign-Functions).
 
 ## Visibility
 
-A file-scope function is public by default. `Priv` keeps it inside the defining unit. See [Visibility, Static, and Const](Visibility-Static-and-Const.md).
+A file-scope function is public by default. `Priv` keeps it inside the defining unit. See [Visibility, Static, and Const](Visibility-Static-and-Const).

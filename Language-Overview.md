@@ -51,7 +51,7 @@ A function header must end with `)`. The body brace belongs on the following lin
 - `New` allocates from the heap unit.
 - `Del` and `DelArr` release heap objects.
 
-See [Memory and Heap](Memory-and-Heap.md).
+See [Memory and Heap](Memory-and-Heap).
 
 ## Control flow
 
@@ -75,4 +75,4 @@ See [Memory and Heap](Memory-and-Heap.md).
 
 Arctyx lets the CPU perform wrapping signed arithmetic, out-of-range indexing, shifts, and null dereference as the hardware does. Bounds checks and overflow traps are omitted so the generated code stays close to the instruction stream.
 
-See [Current Limits](Current-Limits.md) for features that are still incomplete.
+See [Current Limits](Current-Limits) for features that are still incomplete.

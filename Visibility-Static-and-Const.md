@@ -106,7 +106,7 @@ Static methods take no `this`.
 
 `Static` may mark a file-scope or namespace-scope function or global. Shared libraries hide those symbols from the native export table.
 
-Consumers of a static `.arclib` can still see file-scope `Static` symbols in the current implementation. See [Current Limits](Current-Limits.md).
+Consumers of a static `.arclib` can still see file-scope `Static` symbols in the current implementation. See [Current Limits](Current-Limits).
 
 ## Const
 

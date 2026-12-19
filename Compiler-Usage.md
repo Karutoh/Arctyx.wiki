@@ -99,4 +99,4 @@ The heap unit must define:
 
 The compiler searches `ehs::Heap::`, `Heap::`, and the unqualified names. Allocation sizes passed to `OperatorNew` are rounded up to a multiple of 16. A requested size of 0 becomes 1 before that rounding.
 
-See [Memory and Heap](Memory-and-Heap.md).
+See [Memory and Heap](Memory-and-Heap).

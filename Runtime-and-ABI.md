@@ -60,4 +60,4 @@ Linux uses the `exit` syscall. macOS uses the Darwin `exit` syscall. Windows cal
 
 Linux images use fixed virtual addresses for `.text` and `.data`. Windows x64 images use a preferred image base of `0x140000000` and emit base relocations when absolute addresses are present. macOS images use a fixed data base in the current linker.
 
-See [Linker](Linker.md).
+See [Linker](Linker).

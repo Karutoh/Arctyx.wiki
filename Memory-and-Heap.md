@@ -25,7 +25,7 @@ Void OperatorDeleteArray(UInt_64 ptr)
 
 The compiler looks up those functions as `ehs::Heap::OperatorNew`, `Heap::OperatorNew`, or `OperatorNew`, and the same pattern for the delete operators.
 
-`--heap` selects the unit. Filename tags apply. See [Compiler Usage](Compiler-Usage.md).
+`--heap` selects the unit. Filename tags apply. See [Compiler Usage](Compiler-Usage).
 
 If `OperatorNew` is missing, compilation fails with `Heap OperatorNew not found.` The same form is used for the delete operators.
 

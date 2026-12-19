@@ -54,4 +54,4 @@ UInt_64 p = DataAddr(counter)
 
 ## ABI summary
 
-See [Runtime and ABI](Runtime-and-ABI.md) for argument registers and calling conventions.
+See [Runtime and ABI](Runtime-and-ABI) for argument registers and calling conventions.

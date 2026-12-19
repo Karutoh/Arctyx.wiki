@@ -103,11 +103,11 @@ Class Dog : Animal
 }
 ```
 
-A derived class has one parent. A derived pointer may be stored in a parent pointer. `IsA` walks the type id against the class and its descendants. See [Reflection](Reflection.md).
+A derived class has one parent. A derived pointer may be stored in a parent pointer. `IsA` walks the type id against the class and its descendants. See [Reflection](Reflection).
 
 ## Access
 
-Members are public by default. `Priv` is visible only inside the class. `Prot` is visible inside the class and its derived classes. See [Visibility, Static, and Const](Visibility-Static-and-Const.md).
+Members are public by default. `Priv` is visible only inside the class. `Prot` is visible inside the class and its derived classes. See [Visibility, Static, and Const](Visibility-Static-and-Const).
 
 ## Heap and stack
 
@@ -133,4 +133,4 @@ Buf c = Make(7)
 c = Make(9)
 ```
 
-See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators.md).
+See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).

@@ -18,4 +18,4 @@ Structs do not receive the class type-id word. Field layout follows size alignme
 
 Class features such as constructors, methods, inheritance, `IsA`, and operator overloads belong to `Class`. Prefer `Class` when the type needs behavior.
 
-Struct support is narrower than class support. See [Current Limits](Current-Limits.md).
+Struct support is narrower than class support. See [Current Limits](Current-Limits).

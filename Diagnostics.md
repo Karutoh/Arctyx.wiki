@@ -59,7 +59,7 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 
 ## Linker errors
 
-See [Linker](Linker.md).
+See [Linker](Linker).
 
 ## Reading a failed compile
 

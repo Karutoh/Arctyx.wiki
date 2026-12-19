@@ -28,7 +28,7 @@ macOS executables call `Main`, then the Darwin exit syscall.
 
 ## Static libraries
 
-`--library` writes an `.arclib` file. See [Includes and Libraries](Includes-and-Libraries.md).
+`--library` writes an `.arclib` file. See [Includes and Libraries](Includes-and-Libraries).
 
 ## Relocations
 

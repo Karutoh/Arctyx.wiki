@@ -57,19 +57,19 @@ Heap array initializers require a primitive element type.
 
 ## Classes
 
-A class value is an object. A class pointer is `ClassName *`. Classes reserve a leading 8-byte type id used by `IsA` and `TypeOf`. See [Classes](Classes.md).
+A class value is an object. A class pointer is `ClassName *`. Classes reserve a leading 8-byte type id used by `IsA` and `TypeOf`. See [Classes](Classes).
 
 ## Structs
 
-A struct is a field group. See [Structs](Structs.md).
+A struct is a field group. See [Structs](Structs).
 
 ## Enums
 
-Enum members are `UInt_64` constants named `EnumName::Member`. See [Namespaces and Enums](Namespaces-and-Enums.md).
+Enum members are `UInt_64` constants named `EnumName::Member`. See [Namespaces and Enums](Namespaces-and-Enums).
 
 ## Templates and aliases
 
-`Box<UInt_64>` is a class type generated from `Box<T>`. `Alias Box64 = Box<UInt_64>` makes `Box64` another name for that instantiation. See [Templates and Aliases](Templates-and-Aliases.md).
+`Box<UInt_64>` is a class type generated from `Box<T>`. `Alias Box64 = Box<UInt_64>` makes `Box64` another name for that instantiation. See [Templates and Aliases](Templates-and-Aliases).
 
 ## User-defined type names
 
@@ -94,4 +94,4 @@ Integer-to-float and float-to-integer conversions are available in assignments, 
 UInt_8 Main(const Char_8 *args)
 ```
 
-The declaration modifier `Const` makes a binding immutable after initialization. See [Visibility, Static, and Const](Visibility-Static-and-Const.md).
+The declaration modifier `Const` makes a binding immutable after initialization. See [Visibility, Static, and Const](Visibility-Static-and-Const).

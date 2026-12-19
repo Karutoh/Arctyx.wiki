@@ -44,7 +44,7 @@ n = n + 1
 n++
 ```
 
-`Const` bindings reject assignment and increment. See [Visibility, Static, and Const](Visibility-Static-and-Const.md).
+`Const` bindings reject assignment and increment. See [Visibility, Static, and Const](Visibility-Static-and-Const).
 
 ## Integer and float arithmetic
 
@@ -72,7 +72,7 @@ Nested calls and arithmetic after a call are part of the same expression.
 
 ## Multi-value expressions
 
-A function that returns several values is used as a call on the right of a multi-value assignment. See [Functions](Functions.md).
+A function that returns several values is used as a call on the right of a multi-value assignment. See [Functions](Functions).
 
 A single destination may take the first return value:
 
@@ -82,4 +82,4 @@ UInt_64 first = Pair(11, 12)
 
 ## Class operators
 
-When the left operand is a class object, `+`, `==`, `=`, and the other overloadable operators call the class method of that name. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators.md).
+When the left operand is a class object, `+`, `==`, `=`, and the other overloadable operators call the class method of that name. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).

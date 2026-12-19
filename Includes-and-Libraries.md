@@ -11,7 +11,7 @@ Arctyx has two source-level directives: `#include` and `#library`.
 
 `#include` splices another source unit into the current compile. The `.arc` extension may be omitted. The path is resolved relative to the file that contains the directive. Absolute paths are accepted.
 
-Filename tags apply to the included name. See [Targets and Source Files](Targets-and-Source-Files.md).
+Filename tags apply to the included name. See [Targets and Source Files](Targets-and-Source-Files).
 
 A file is included once. A second include of the same resolved path is ignored.
 
