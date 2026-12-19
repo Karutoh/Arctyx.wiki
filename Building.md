@@ -61,6 +61,14 @@ Push a `v*` tag to build packages on GitHub and attach them to the matching GitH
 
 Each package contains `ArctyxTools`, the compiler library, plugins, and `std/`. Windows packages also include the MinGW runtime DLLs those binaries need. Current packages are listed on the [GitHub Releases](https://github.com/Karutoh/Arctyx/releases) page.
 
+On macOS and Linux, Homebrew can install the matching release package:
+
+```bash
+brew install karutoh/tap/arctyx
+```
+
+That install puts `ArctyxTools` on `PATH`. If `--heap` is omitted, the wrapper uses the packaged heap unit.
+
 Pushes and pull requests to `main` build and smoke-test the same packages.
 
 ## Plugins
