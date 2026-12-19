@@ -16,9 +16,9 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 
 | Option | Meaning |
 | --- | --- |
-| `--arch x64` or `--arch aarch64` | Target architecture. Default is `x64`. |
+| `--arch x64` or `--arch aarch64` | Target architecture. Default is the host architecture. |
 | `--target linux`, `--target windows`, or `--target macos` | Target OS. Default is the host OS. Accepted aliases include `win`, `win64`, `mac`, `darwin`, and `osx`. |
-| `--heap <path>` | Heap unit loaded for executables and shared libraries. Filename tags apply to this path. |
+| `--heap <path>` | Heap unit loaded for executables and shared libraries. Filename tags apply to this path. A relative path is resolved from the source file. |
 | `--library` | Write a static `.arclib`. Default output is `out.arclib`. |
 | `--shared` | Write a shared library. Default output is `out.so`, `out.dll`, or `out.dylib`. |
 | `-g` or `--debug` | Emit DWARF debug information. |
@@ -89,7 +89,9 @@ The tool prints progress such as plugin loading, include processing, compilation
 
 ## Default heap unit
 
-Pass `--heap` with a path the compiler can open. Filename tags apply, so `--heap /path/to/Heap` selects the matching tagged heap file.
+If `--heap` is omitted, the compiler looks for `std/Heap` relative to the source file. Pass `--heap` with a path the compiler can open when the heap unit lives elsewhere. Filename tags apply, so `--heap /path/to/Heap` selects the matching tagged heap file.
+
+An absolute `--heap` path is the reliable choice when the source file is outside the tree that contains the heap unit.
 
 The heap unit must define:
 

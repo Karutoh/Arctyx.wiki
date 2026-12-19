@@ -28,7 +28,7 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 | `Could not open include "..."` | The `#include` path does not resolve. |
 | `Could not open library "..."` | The `#library` path does not resolve. |
 | `Could not read shared library "..."` | The shared library has no readable Arctyx metadata. |
-| `Could not open heap unit "..."` | `--heap` or the default heap unit cannot be loaded. |
+| `Could not open heap unit "..."` | `--heap` or the default `std/Heap` unit cannot be loaded. Relative heap paths resolve from the source file. |
 | `Heap OperatorNew not found.` | The heap unit does not define `OperatorNew`. |
 | `Heap OperatorDelete not found.` | `Del` cannot find `OperatorDelete`. |
 | `Heap OperatorDeleteArray not found.` | `DelArr` cannot find `OperatorDeleteArray`. |

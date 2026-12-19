@@ -71,6 +71,7 @@ A path that contains a `/linux/`, `/windows/`, or `/macos/` segment is treated a
 
 ## Cross compiling notes
 
-- `Syscall` is available for `--target linux` and `--target macos`.
+- `Syscall` is available for `--target linux`. Darwin does not provide a stable syscall ABI, so macOS programs should call `/usr/lib/libSystem.B.dylib` through `Extern`.
 - Windows programs use `Extern` for system DLLs.
 - Linking Windows or macOS output on a Linux host produces a binary for that target. Running it still needs the matching OS or an emulator.
+- macOS executables and shared libraries linked on a Mac host are ad-hoc signed after linking.

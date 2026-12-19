@@ -14,7 +14,7 @@ Linux executables without `Extern` imports are freestanding ELF images. They use
 
 Windows executables call `Main`, then `ExitProcess` with the returned code.
 
-macOS executables call `Main`, then the Darwin exit syscall.
+macOS executables call `Main`, then `exit` from `/usr/lib/libSystem.B.dylib`.
 
 ## Shared libraries
 
@@ -53,7 +53,7 @@ Generated code uses a platform data base:
 | Windows | `0x140005000` plus any linked library data |
 | macOS | `0x100002000` plus any linked library data |
 
-Windows PE keeps `.data` at RVA `0x5000`. If `.text` and `.rdata` grow past that RVA, the linker reports that the image is too large for the fixed data layout.
+Small Windows PE images keep `.data` at RVA `0x5000`. If `.text` and `.rdata` grow past that RVA, the linker places `.data` on the next section page and patches absolute data addresses to the final VA. `.rdata` is sized so the section RVAs stay adjacent, which the Windows loader requires.
 
 ## Debug information
 
@@ -73,6 +73,5 @@ Line maps follow `#include` expansion back to the original files.
 | `Linker Error: .text section is empty.` | No code was generated. |
 | `Linker Error: unresolved symbol "...".` | A call or address refers to a symbol that was never defined or imported. |
 | `Linker Error: Windows PE requires at least ExitProcess / kernel32 imports.` | The Windows runtime import table is missing. |
-| `Linker Error: PE .text/.rdata too large for fixed .data RVA 0x5000.` | The Windows image exceeded the current PE layout. |
 | `ArctyxLib: bad magic.` | The `.arclib` file is not an Arctyx library. |
 | `ArctyxLib: unsupported version.` | The `.arclib` version is newer than the reader. |

@@ -68,7 +68,7 @@ See [Memory and Heap](Memory-and-Heap).
 ## Interop
 
 - `Extern` declares a C ABI function from a native library.
-- `Syscall` issues a kernel call on Linux and macOS.
+- `Syscall` issues a kernel call on Linux. macOS programs call system libraries through `Extern`.
 - `FnAddr` and `DataAddr` produce absolute addresses.
 
 ## What the language leaves to the machine

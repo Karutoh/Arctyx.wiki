@@ -39,8 +39,9 @@ The standard support library is under development and is omitted from this wiki.
 Flags come before the input path. The output path is positional.
 
 ```bash
-export LD_LIBRARY_PATH="$PWD/build:$LD_LIBRARY_PATH"
-./build/ArctyxTools --arch x64 --target linux --heap /path/to/Heap Main.arc Main
+./build/ArctyxTools --heap /path/to/Heap Main.arc Main
 ```
+
+`--arch` defaults to the host architecture. `--target` defaults to the host OS.
 
 An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`.

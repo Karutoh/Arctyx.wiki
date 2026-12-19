@@ -7,6 +7,8 @@ ArctyxTools is a CMake project. The compiler, architecture plugins, and language
 - CMake 3.18.4 or newer
 - A C++20 compiler
 
+Linux and macOS builds use the system C++ compiler. Windows builds use MinGW-w64 UCRT64. MSVC is not supported, because the compiler plugins use the Itanium C++ ABI.
+
 The EHS sources used by the compiler live in `third_party/ehs`.
 
 ## Configure and build
@@ -18,7 +20,11 @@ cmake -S . -B build
 cmake --build build
 ```
 
+On Windows, run those commands from an MSYS2 UCRT64 shell.
+
 ## Build outputs
+
+Linux:
 
 ```text
 build/ArctyxTools
@@ -28,7 +34,9 @@ build/plugins/architectures/libaarch64Arch.so
 build/plugins/languages/libArctyxLang.so
 ```
 
-On Windows the shared objects use the platform library names. Plugins must sit next to `ArctyxTools`:
+Windows uses `ArctyxTools.exe`, `libArctyx.dll`, and `.dll` plugins. macOS uses `libArctyx.dylib` and `.dylib` plugins.
+
+Plugins must sit next to `ArctyxTools`:
 
 ```text
 <ArctyxTools-dir>/plugins/architectures/
@@ -43,7 +51,17 @@ Linux and macOS builds load `libArctyx` from the directory that contains `Arctyx
 
 ## Releases
 
-Push a `v*` tag to build Linux, Windows, and macOS packages on GitHub and attach them to the matching GitHub Release. Each package contains `ArctyxTools`, the compiler library, plugins, and `std/`.
+Push a `v*` tag to build packages on GitHub and attach them to the matching GitHub Release:
+
+- `arctyx-linux-x64.tar.gz`
+- `arctyx-linux-aarch64.tar.gz`
+- `arctyx-windows-x64.zip`
+- `arctyx-macos-arm64.tar.gz`
+- `arctyx-macos-x64.tar.gz`
+
+Each package contains `ArctyxTools`, the compiler library, plugins, and `std/`. Windows packages also include the MinGW runtime DLLs those binaries need. Current packages are listed on the [GitHub Releases](https://github.com/Karutoh/Arctyx/releases) page.
+
+Pushes and pull requests to `main` build and smoke-test the same packages.
 
 ## Plugins
 

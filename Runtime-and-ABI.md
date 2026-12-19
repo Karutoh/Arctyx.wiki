@@ -50,7 +50,7 @@ The linker writes a small entry stub:
 1. Call `Main`.
 2. Exit with the value `Main` returned.
 
-Linux uses the `exit` syscall. macOS uses the Darwin `exit` syscall. Windows calls `ExitProcess`.
+Linux uses the `exit` syscall. macOS calls `exit` from `/usr/lib/libSystem.B.dylib`. Windows calls `ExitProcess`.
 
 ## Heap calls
 

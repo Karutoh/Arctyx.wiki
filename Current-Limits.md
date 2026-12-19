@@ -35,8 +35,9 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 ## Target limits
 
 - Windows AArch64 PE images load at the preferred image base. Absolute addresses are patched as move sequences, which PE `DIR64` relocations cannot rewrite.
-- Windows PE `.data` stays at RVA `0x5000`, so very large `.text` / `.rdata` images are rejected.
+- Small Windows PE images keep `.data` at RVA `0x5000`. Larger images place `.data` after `.rdata`, and the linker patches absolute data addresses to that VA.
 - macOS images currently use a fixed data base.
+- Darwin does not provide a stable syscall ABI. Use `Extern` with `/usr/lib/libSystem.B.dylib` on macOS.
 
 ## Language surface still narrow
 

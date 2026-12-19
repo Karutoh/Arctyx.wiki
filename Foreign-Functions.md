@@ -26,15 +26,17 @@ UInt_64 n = Syscall(1, 1, data, size)
 
 The first argument is the syscall number. Up to six further arguments are passed. The result is the kernel return value.
 
-`Syscall` is available for `--target linux` and `--target macos`. A Windows target rejects it:
+`Syscall` is available for `--target linux`. A Windows target rejects it:
 
 ```text
 Syscall is only available for --target linux or macos.
 ```
 
-Syscall numbers and argument meanings belong to the target kernel. Linux x64, Linux AArch64, and Darwin use different numbers.
+The compiler still accepts `Syscall` for `--target macos`, but Darwin does not provide a stable syscall ABI. macOS programs should import `/usr/lib/libSystem.B.dylib` with `Extern`.
 
-On x64 Linux the compiler places the number and arguments in the Linux syscall registers. On AArch64 Linux the number goes in `x8`. On AArch64 Darwin the number goes in `x16`.
+Syscall numbers and argument meanings belong to the target kernel. Linux x64 and Linux AArch64 use different numbers.
+
+On x64 Linux the compiler places the number and arguments in the Linux syscall registers. On AArch64 Linux the number goes in `x8`.
 
 ## FnAddr
 
