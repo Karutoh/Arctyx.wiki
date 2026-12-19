@@ -6,7 +6,7 @@ ArctyxTools is a CMake project. The compiler, architecture plugins, and language
 
 - CMake 3.18.4 or newer
 - A C++20 compiler
-- [Event Horizon Suite](https://gitea.eventhorizonstudio.io/SilverMoonStudio/EHS)
+- [Event Horizon Suite](https://github.com/Karutoh/EHS)
 
 ### Linux host
 
