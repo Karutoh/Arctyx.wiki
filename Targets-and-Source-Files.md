@@ -26,7 +26,7 @@ Request an untagged `.arc` path. The compiler looks for the first existing file 
 3. `Name_X64.arc` (architecture only)
 4. `Name.arc` (untagged base)
 
-The same rule applies to `#include` paths and to `--heap`.
+The same rule applies to `#include` paths, to `--heap`, and to the default `Heap` unit loaded when `--heap` is omitted.
 
 ```text
 #include "Unit.arc"

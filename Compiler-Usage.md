@@ -18,10 +18,11 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 | --- | --- |
 | `--arch x64` or `--arch aarch64` | Target architecture. Default is the host architecture. |
 | `--target linux`, `--target windows`, or `--target macos` | Target OS. Default is the host OS. Accepted aliases include `win`, `win64`, `mac`, `darwin`, and `osx`. |
-| `--heap <path>` | Heap unit loaded for executables and shared libraries. Filename tags apply to this path. A relative path is resolved from the source file. |
+| `--heap <path>` | Heap unit loaded for executables and shared libraries. Filename tags apply to this path. A relative path is resolved from the source file. Omit this flag to load `Heap` from the Arctyx root next to `ArctyxTools`. |
 | `--library` | Write a static `.arclib`. Default output is `out.arclib`. |
 | `--shared` | Write a shared library. Default output is `out.so`, `out.dll`, or `out.dylib`. |
 | `-g` or `--debug` | Emit DWARF debug information. |
+| `--gui` | Windows GUI subsystem. The process starts without a console. |
 
 `--library` and `--shared` are compile modes. An ordinary invocation produces an executable.
 
@@ -50,19 +51,25 @@ Loads the heap unit, compiles the unit, and writes a native shared library with 
 Linux x64 executable:
 
 ```bash
-./build/ArctyxTools --arch x64 --target linux --heap /path/to/Heap app.arc app
+./build/ArctyxTools --arch x64 --target linux app.arc app
 ```
 
 Windows x64 executable:
 
 ```bash
-./build/ArctyxTools --arch x64 --target windows --heap /path/to/Heap app.arc app.exe
+./build/ArctyxTools --arch x64 --target windows app.arc app.exe
+```
+
+Windows GUI executable:
+
+```bash
+./build/ArctyxTools --gui --arch x64 --target windows app.arc app.exe
 ```
 
 AArch64 Linux executable:
 
 ```bash
-./build/ArctyxTools --arch aarch64 --target linux --heap /path/to/Heap app.arc app
+./build/ArctyxTools --arch aarch64 --target linux app.arc app
 ```
 
 Static library:
@@ -80,18 +87,32 @@ Shared library:
 Debug build:
 
 ```bash
-./build/ArctyxTools -g --heap /path/to/Heap app.arc app
+./build/ArctyxTools -g app.arc app
+```
+
+Explicit heap unit:
+
+```bash
+./build/ArctyxTools --heap /path/to/Heap app.arc app
 ```
 
 ## Console output
 
 The tool prints progress such as plugin loading, include processing, compilation, and the written path. Compile errors are logged through EHS. When stdout is not a TTY, redirecting that stream is the safer way to capture a failing compile.
 
+## Windows console and GUI
+
+Windows executables use the console subsystem with a detached allocation policy. Launching them does not create a console window, and Command Prompt waits for them to finish. A program can still write to inherited console handles, attach to a parent terminal, or allocate a console when the process has none. Shared libraries keep the console subsystem.
+
+`--gui` selects the Windows GUI subsystem. Those programs start without a console and use the same attach and allocate path when they need one.
+
 ## Default heap unit
 
-If `--heap` is omitted, the compiler looks for `std/Heap` relative to the source file. Pass `--heap` with a path the compiler can open when the heap unit lives elsewhere. Filename tags apply, so `--heap /path/to/Heap` selects the matching tagged heap file.
+If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. A project build copies the `Heap_*.arc` units into that build directory. The compiler also checks the parent folder when the tool sits in a `build` directory.
 
-An absolute `--heap` path is the reliable choice when the source file is outside the tree that contains the heap unit.
+Pass `--heap` with a path the compiler can open when the heap unit lives elsewhere. Filename tags apply, so `--heap /path/to/Heap` selects the matching tagged heap file. A relative `--heap` path is resolved from the source file.
+
+An absolute `--heap` path, including a Windows drive path, is the reliable choice when the source file is outside the tree that contains the heap unit.
 
 The heap unit must define:
 

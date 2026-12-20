@@ -38,11 +38,13 @@ A pointer is 8 bytes on the supported 64-bit targets. `T *` can point at a primi
 ```text
 UInt_8 buf[4]
 Char_8 name[32]
+UInt_64 table[3]
 UInt_8 init[4] = {10, 20, 30, 40}
+UInt_64 hits[2] = {592, 700}
 UInt_8 unsized[] = {7, 8, 9}
 ```
 
-A local or global array has a fixed element count. An unsized array needs a brace initializer. Extra elements are an error. Missing elements are zero.
+A local or global array has a fixed element count. `N` is the number of elements. Storage is `N` times the element size, so `UInt_64 table[3]` occupies 24 bytes. An unsized array needs a brace initializer. Extra elements are an error. Missing elements are zero.
 
 A string initializer fills a `Char_8` array from the literal.
 
@@ -50,10 +52,11 @@ Heap arrays use `New`:
 
 ```text
 UInt_8 *heap = New UInt_8[4]
+UInt_64 *words = New UInt_64[4]
 UInt_8 *filled = New UInt_8[] = {1, 2, 3}
 ```
 
-Heap array initializers require a primitive element type.
+`New T[N]` allocates `N` elements of `T`. Heap array initializers require a primitive element type.
 
 ## Classes
 

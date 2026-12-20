@@ -106,6 +106,17 @@ Any other escaped character is kept as that character.
 
 String literals used as values are stored in `.data`. A `Char_8` array initialized from a string copies those bytes, including a trailing NUL when the initializer is a string.
 
+## Scope punctuation
+
+`::` qualifies namespace, enum, and nested namespace names:
+
+```text
+ehs::Console::Write
+Color::Green
+```
+
+`.` and `->` access class and struct members.
+
 ## Directives
 
 ```text

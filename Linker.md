@@ -12,9 +12,11 @@ After compilation, ArctyxTools links the unit. The linker is built into the same
 
 Linux executables without `Extern` imports are freestanding ELF images. They use syscalls for process exit after `Main` returns.
 
-Windows executables call `Main`, then `ExitProcess` with the returned code.
+Windows executables call `Main`, then `ExitProcess` with the returned code. Default Windows executables use the console subsystem with a detached allocation policy, so Command Prompt waits and launching the program does not create a console window. `--gui` selects the GUI subsystem. Shared libraries keep the console subsystem. See [Compiler Usage](Compiler-Usage).
 
 macOS executables call `Main`, then `exit` from `/usr/lib/libSystem.B.dylib`.
+
+Linux and macOS executables are marked runnable after linking. macOS outputs linked on a Mac host are also ad-hoc signed.
 
 ## Shared libraries
 

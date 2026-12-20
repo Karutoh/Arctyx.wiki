@@ -52,6 +52,8 @@ The linker writes a small entry stub:
 
 Linux uses the `exit` syscall. macOS calls `exit` from `/usr/lib/libSystem.B.dylib`. Windows calls `ExitProcess`.
 
+Windows executables use the console subsystem by default, with a detached allocation policy. `--gui` selects the GUI subsystem. Shared libraries keep the console subsystem.
+
 ## Heap calls
 
 `New` calls `OperatorNew` with the rounded size in the first argument register. `Del` and `DelArr` pass the pointer in the first argument register.

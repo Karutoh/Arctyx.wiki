@@ -24,6 +24,15 @@ The header ends with `)`. The body brace is on the next line.
 
 A function may be called before its definition in the same unit. The compiler registers declarations first, then compiles bodies.
 
+A namespace function is called with `::`:
+
+```text
+Math::Add(90, 20)
+ehs::Console::WriteLn(msg, 6)
+```
+
+A unique short name also works. See [Namespaces and Enums](Namespaces-and-Enums).
+
 ## Parameters
 
 ```text

@@ -23,6 +23,7 @@ UInt_8 test = 5, a = 2
 UInt_64 counter = 0
 Float_64 g = 1.5
 UInt_8 table[4] = {10, 20, 30, 40}
+UInt_64 hits[2] = {592, 700}
 ```
 
 Globals live in `.data`. A `Const` global with a literal initializer becomes an immediate constant.
@@ -55,15 +56,21 @@ buf[0] = 65
 UInt_64 idx = 0
 buf[idx + 1] = 66
 UInt_8 b = buf[2]
+
+UInt_64 hits[3]
+hits[0] = 592
+UInt_64 y = hits[0]
 ```
 
-The index may be an expression. Indexing scales by the element size.
+The index may be an expression. Indexing scales by the element size. A `UInt_64` array stores and loads full 8-byte elements, so `hits[0] = 592` keeps the value 592.
 
-A pointer also supports indexing:
+A pointer also supports indexing. The index scales by the pointee size:
 
 ```text
 UInt_8 *heap = New UInt_8[4]
 heap[1] = 7
+UInt_64 *words = New UInt_64[4]
+words[1] = 700
 ```
 
 ## Address of a local for out-parameters
@@ -85,7 +92,9 @@ UInt_64 Addr()
 
 ## Uninitialized storage
 
-A declaration without an initializer leaves the storage as the stack or `.data` provides it. The compiler currently emits no implicit zeroing for ordinary uninitialized locals.
+A scalar declaration without an initializer leaves the storage as the stack or `.data` provides it. The compiler currently emits no implicit zeroing for ordinary uninitialized scalars.
+
+A sized array declaration zero-fills missing elements. `UInt_64 hits[3]` starts with three zeros.
 
 ## Lifetime of string-initialized locals
 

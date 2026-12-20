@@ -4,7 +4,7 @@ Arctyx uses manual allocation. `New` asks the heap unit for storage. `Del` and `
 
 ## Heap unit contract
 
-The compiler loads a heap unit for executables and shared libraries. That unit must define:
+The compiler loads a heap unit for executables and shared libraries. The shipped heap units live at the Arctyx root as `Heap_*.arc`. That unit must define:
 
 ```text
 UInt_64 OperatorNew(UInt_64 size)
@@ -25,7 +25,7 @@ Void OperatorDeleteArray(UInt_64 ptr)
 
 The compiler looks up those functions as `ehs::Heap::OperatorNew`, `Heap::OperatorNew`, or `OperatorNew`, and the same pattern for the delete operators.
 
-`--heap` selects the unit. Filename tags apply. A relative heap path is resolved from the source file. If `--heap` is omitted, the compiler looks for `std/Heap` beside that source. See [Compiler Usage](Compiler-Usage).
+`--heap` selects the unit. Filename tags apply. A relative heap path is resolved from the source file. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`, or from that folder’s parent when the tool sits in a `build` directory. See [Compiler Usage](Compiler-Usage).
 
 If `OperatorNew` is missing, compilation fails with `Heap OperatorNew not found.` The same form is used for the delete operators.
 

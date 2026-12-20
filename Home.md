@@ -39,9 +39,9 @@ The standard support library is under development and is omitted from this wiki.
 Flags come before the input path. The output path is positional.
 
 ```bash
-./build/ArctyxTools --heap /path/to/Heap Main.arc Main
+./build/ArctyxTools Main.arc Main
 ```
 
 `--arch` defaults to the host architecture. `--target` defaults to the host OS.
 
-An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`.
+An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. Namespace members use `::`, as in `ehs::Console::Write`. On Windows, `--gui` selects the GUI subsystem.

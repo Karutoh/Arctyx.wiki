@@ -10,7 +10,7 @@ The compiler leaves these cases as ordinary machine operations:
 - array and pointer indexing is unchecked
 - shifts are unchecked
 - null dereference is unchecked
-- uninitialized locals keep whatever bits the storage already holds
+- uninitialized scalar locals keep whatever bits the storage already holds
 - a pointer used after `Del` or `DelArr` is an ordinary dangling access
 
 ## Const

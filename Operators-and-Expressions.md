@@ -13,7 +13,8 @@
 | `<<` `>>` | shifts |
 | `&` | address-of, in unary position |
 | `*` | multiply, or dereference in unary position |
-| `.` `->` | member access |
+| `.` `->` | class and struct member access |
+| `::` | namespace and enum qualification |
 | `[]` | indexing |
 | `(T)` | cast |
 

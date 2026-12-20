@@ -9,7 +9,7 @@ Arctyx has two source-level directives: `#include` and `#library`.
 #include "path/to/unit"
 ```
 
-`#include` splices another source unit into the current compile. The `.arc` extension may be omitted. The path is resolved relative to the file that contains the directive. Absolute paths are accepted.
+`#include` splices another source unit into the current compile. The `.arc` extension may be omitted. The path is resolved relative to the file that contains the directive. Absolute paths are accepted, including Windows drive paths such as `C:/units/Unit.arc`.
 
 Filename tags apply to the included name. See [Targets and Source Files](Targets-and-Source-Files).
 
@@ -34,7 +34,7 @@ The included unit may itself contain `#include` and `#library` directives.
 | `.arclib` or omitted | Static Arctyx library. Code and data are linked into the consumer. |
 | `.so`, `.dll`, `.dylib` | Shared library. Signatures and templates are imported. Code stays in the shared object. |
 
-The path is resolved relative to the file that contains the directive.
+The path is resolved relative to the file that contains the directive. Absolute paths are accepted, including Windows drive paths such as `C:/libs/math.arclib`.
 
 ## Static `.arclib` files
 
@@ -74,8 +74,8 @@ Class `Static` members remain exported because their names contain a `.`.
 Library author:
 
 ```bash
-./build/ArctyxTools --library --heap /path/to/Heap math.arc math.arclib
-./build/ArctyxTools --shared --heap /path/to/Heap math.arc math.so
+./build/ArctyxTools --library math.arc math.arclib
+./build/ArctyxTools --shared math.arc math.so
 ```
 
 Consumer:
@@ -86,7 +86,7 @@ Consumer:
 ```
 
 ```bash
-./build/ArctyxTools --heap /path/to/Heap app.arc app
+./build/ArctyxTools app.arc app
 ```
 
 Aliases that name a library template must be declared with that template, inside the library. A consumer may use an alias exported by the library. A consumer may not declare a new alias for a library template.

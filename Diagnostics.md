@@ -28,7 +28,7 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 | `Could not open include "..."` | The `#include` path does not resolve. |
 | `Could not open library "..."` | The `#library` path does not resolve. |
 | `Could not read shared library "..."` | The shared library has no readable Arctyx metadata. |
-| `Could not open heap unit "..."` | `--heap` or the default `std/Heap` unit cannot be loaded. Relative heap paths resolve from the source file. |
+| `Could not open heap unit "..."` | `--heap` or the default `Heap` unit next to `ArctyxTools` cannot be loaded. Relative heap paths resolve from the source file. |
 | `Heap OperatorNew not found.` | The heap unit does not define `OperatorNew`. |
 | `Heap OperatorDelete not found.` | `Del` cannot find `OperatorDelete`. |
 | `Heap OperatorDeleteArray not found.` | `DelArr` cannot find `OperatorDeleteArray`. |
@@ -46,6 +46,7 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 | `Const 'name' needs a literal initializer.` | A const global was not given a literal. |
 | `No global entry function found. ...` | An executable has no global `Main`. |
 | `Syscall is only available for --target linux or macos.` | `Syscall` was used for a Windows target. |
+| `Namespace access uses '::', as in ehs::Console::Write.` | A namespace member used `.` for qualification. |
 | `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class. |
 | `No matching constructor for T.` | Constructor arguments match no overload. |
 | `Multi-value assignment needs a function call on the right.` | The right-hand side is not a call. |
@@ -64,6 +65,6 @@ See [Linker](Linker).
 ## Reading a failed compile
 
 1. Confirm flags come before the input path.
-2. Confirm `--arch`, `--target`, and `--heap`.
+2. Confirm `--arch` and `--target`. Pass `--heap` to load a heap unit other than the default `Heap` next to `ArctyxTools`.
 3. Read the first language or linker error. Later messages are often consequences of that first failure.
 4. For include and tag problems, compile the untagged name and let the compiler select the file.

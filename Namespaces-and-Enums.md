@@ -20,7 +20,17 @@ Namespace Math
 }
 ```
 
-Namespaces nest. A declaration inside `Math` is named `Math.Add` in the symbol table. Calls may use the short name when it is unique, or a qualified name.
+Namespaces nest. A declaration inside `Math` is named `Math::Add` in the symbol table. Calls may use the short name when it is unique, or the full path with `::`:
+
+```text
+Math::Add(1, 2)
+Math::Detail::Scale(3)
+ehs::Console::Write(text, len)
+```
+
+Namespace members use `::`. A dotted form such as `Math.Add` is rejected with `Namespace access uses '::', as in ehs::Console::Write.`
+
+Class and struct members use `.` and `->`. `Box.Count()` calls a class static method.
 
 `Main` must stay outside every namespace.
 
