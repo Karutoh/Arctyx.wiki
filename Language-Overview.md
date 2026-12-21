@@ -20,7 +20,7 @@ UInt_8 Main()
 or:
 
 ```text
-UInt_8 Main(const Char_8 *args)
+UInt_8 Main(Const Char_8 *args)
 {
 	Return 0
 }
@@ -56,7 +56,7 @@ See [Memory and Heap](Memory-and-Heap).
 
 ## Control flow
 
-`If`, `Elif`, `Else`, `While`, `For`, `Break`, `Continue`, and `Return` are the control-flow keywords. Keywords are case-insensitive, so `if` and `If` are the same.
+`If`, `Elif`, `Else`, `While`, `For`, `Break`, `Continue`, and `Return` are the control-flow keywords. Keywords are case-sensitive, so `If` is a keyword and `if` is an identifier.
 
 ## Types with behavior
 

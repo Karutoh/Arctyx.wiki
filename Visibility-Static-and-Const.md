@@ -187,7 +187,7 @@ Cannot call 'Set' on Const 'b'.
 ## Const parameters
 
 ```text
-UInt_8 Main(const Char_8 *args)
+UInt_8 Main(Const Char_8 *args)
 ```
 
-`const` on a parameter prevents assignment to that parameter.
+`Const` on a parameter prevents assignment to that parameter.

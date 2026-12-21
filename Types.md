@@ -89,12 +89,12 @@ UInt_64 n = (UInt_64)3.9
 
 Integer-to-float and float-to-integer conversions are available in assignments, arguments, and casts. Float-to-integer conversion truncates toward zero, so `(UInt_64)3.9` is `3`.
 
-## `const` in parameter lists
+## `Const` in parameter lists
 
-`const` may appear on a parameter:
+`Const` may appear on a parameter:
 
 ```text
-UInt_8 Main(const Char_8 *args)
+UInt_8 Main(Const Char_8 *args)
 ```
 
 The declaration modifier `Const` makes a binding immutable after initialization. See [Visibility, Static, and Const](Visibility-Static-and-Const).

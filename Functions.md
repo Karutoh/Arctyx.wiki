@@ -43,7 +43,7 @@ UInt_64 Sum(UInt_64 a, UInt_64 b, UInt_64 *out)
 }
 ```
 
-Parameters may be primitives, pointers, class types, or `Move` sources. `const` may precede a parameter type.
+Parameters may be primitives, pointers, class types, or `Move` sources. `Const` may precede a parameter type.
 
 Arguments past the register limit are passed on the stack. Methods and constructors also receive `this`.
 

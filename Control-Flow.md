@@ -1,6 +1,6 @@
 # Control Flow
 
-Keywords are case-insensitive.
+Keywords are case-sensitive.
 
 ## If, Elif, Else
 

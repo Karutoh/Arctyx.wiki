@@ -72,7 +72,7 @@ gui=1
 4. Compiles and links an executable for `--target`.
 5. Requires a global `Main` declared outside any namespace.
 
-`Main` may take no parameters or `const Char_8 *args`. The integer it returns becomes the process exit code.
+`Main` may take no parameters or `Const Char_8 *args`. The integer it returns becomes the process exit code.
 
 ### Static library (`--library`)
 

@@ -30,13 +30,13 @@ An identifier starts with a letter or `_` and continues with letters, digits, or
 
 Primitive type names are case-sensitive: `UInt_64` is a type, `uint_64` is not.
 
-Keywords are case-insensitive: `Return`, `return`, and `RETURN` are the same keyword.
+Keywords are case-sensitive: `Return` is a keyword, `return` and `RETURN` are identifiers.
 
 `True` and `False` are boolean literals. They are also case-insensitive.
 
 `Null` is the null pointer literal. The spelling is case-sensitive.
 
-`Alias` is a declaration keyword only when it is the first token of a line. Elsewhere, `alias` is an identifier.
+`Alias` is a declaration keyword only when it is the first token of a line. Elsewhere, `Alias` is an identifier.
 
 ## Keywords
 

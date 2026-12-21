@@ -99,4 +99,4 @@ These rules keep type names stable. Programs use the template instantiation or t
 
 ## Alias as a keyword
 
-`Alias` is recognized as a declaration keyword at the start of a line. The word `alias` in any other position is an ordinary identifier.
+`Alias` is recognized as a declaration keyword at the start of a line. The word `Alias` in any other position is an ordinary identifier.
