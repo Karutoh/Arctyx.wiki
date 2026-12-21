@@ -2,6 +2,8 @@
 
 ArctyxTools reports errors through EHS logs and through direct console messages. A failed compile returns a non-zero process status when the tool can detect the failure.
 
+Language errors include the source file and line, as in `Main.arc:12: Cannot assign to Const 'n'.` The line is the line in that source file.
+
 ## Command-line errors
 
 | Message | Cause |
@@ -11,6 +13,10 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 | `Missing OS after --target` | `--target` was given with no OS. |
 | `Unknown --target; use linux, windows, or macos.` | The OS name is not recognized. |
 | `Missing path after --heap.` | `--heap` was given with no path. |
+| `Project file not found: ...` | The `.arctyx` path does not exist. |
+| `Could not read project file: ...` | The `.arctyx` file could not be opened. |
+| `Project file is missing entry=: ...` | The project file has no `entry` key. |
+| `Unknown project target "..."; use linux, windows, or macos.` | `target=` is not a recognized OS. |
 
 ## Source selection
 
@@ -42,13 +48,17 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 | `Prot is only valid on class or struct members.` | `Prot` appeared at file or namespace scope. |
 | `'name' is Priv.` / `'name' is Prot.` | Access check failed. |
 | `Cannot assign to Const 'name'.` | A const binding was written. |
+| `Cannot call 'Method' on Const 'name'.` | A `Const` object called a method that is not `Const`. |
+| `Constructors cannot be Const.` | A constructor was marked `Const`. |
+| `Destructors cannot be Const.` | A destructor was marked `Const`. |
+| `Only instance methods can be marked Const.` | `Const` after `()` was written on a free function, `Static` method, or `Extern`. |
 | `Const 'name' needs an initializer.` | A const local was declared without a value. |
 | `Const 'name' needs a literal initializer.` | A const global was not given a literal. |
 | `No global entry function found. ...` | An executable has no global `Main`. |
 | `Syscall is only available for --target linux or macos.` | `Syscall` was used for a Windows target. |
 | `Namespace access uses '::', as in ehs::Console::Write.` | A namespace member used `.` for qualification. |
 | `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class. |
-| `No matching constructor for T.` | Constructor arguments match no overload. |
+| `No matching constructor for T.` | Constructor arguments match no overload, including a default construction with no matching constructor that takes no parameters. |
 | `Multi-value assignment needs a function call on the right.` | The right-hand side is not a call. |
 | `Multi-value assignment count does not match Name` | Destination count differs from the return count. |
 | `Return value count does not match the function signature.` | `Return` count is wrong. |
@@ -57,6 +67,10 @@ ArctyxTools reports errors through EHS logs and through direct console messages.
 | `Alias Name must name a class template instance.` | The alias target is not a class template instantiation. |
 | `Alias Name must be declared with the template that owns it.` | A consumer tried to alias a library template. |
 | `Alias Name must be declared in the same source as Template.` | The alias and template live in different files. |
+| `Conversion operator cannot return Void.` | The destination type is `Void`. |
+| `Conversion operators cannot be Static.` | A conversion used `Static`. |
+| `Class 'T' already has a conversion to ...` | Two conversions target the same destination. |
+| `Cannot convert 'T' to 'U'.` | A class object was used where `U` is required and no matching conversion exists. |
 
 ## Linker errors
 
@@ -64,7 +78,7 @@ See [Linker](Linker).
 
 ## Reading a failed compile
 
-1. Confirm flags come before the input path.
+1. Confirm flags come before the input path. For an `.arctyx` file, confirm `entry=` and that command-line flags override only the values you intend to change.
 2. Confirm `--arch` and `--target`. Pass `--heap` to load a heap unit other than the default `Heap` next to `ArctyxTools`.
-3. Read the first language or linker error. Later messages are often consequences of that first failure.
+3. Read the first language or linker error. Language messages start with the source file and line. Later messages are often consequences of that first failure.
 4. For include and tag problems, compile the untagged name and let the compiler select the file.

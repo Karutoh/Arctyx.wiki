@@ -22,7 +22,7 @@ Box<UInt_64> n(4)
 Box<UInt_8> b(3)
 ```
 
-A use such as `Box<UInt_64>` instantiates the template. The generated class is mangled as `Box$UInt_64`. Each distinct argument list produces its own type.
+A use such as `Box<UInt_64>` instantiates the template. The generated class is mangled as `Box$UInt_64`. Each distinct argument list produces its own type. Conversion operators in a class template substitute `T` the same way as methods.
 
 Struct templates use the same parameter syntax.
 

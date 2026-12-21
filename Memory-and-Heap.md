@@ -42,7 +42,7 @@ Box *box = New Box()
 Box *made = New Box(4)
 ```
 
-`New Type` allocates one object. `New Type(value)` allocates a primitive and stores the initializer. `New Type[count]` allocates an array. `New Class(...)` allocates a class, writes the type id, and runs the constructor.
+`New Type` allocates one object. `New Type(value)` allocates a primitive and stores the initializer. `New Type[count]` allocates an array. `New Class` and `New Class(...)` allocate a class, write the type id, and run the matching constructor.
 
 The size passed to `OperatorNew` is the object or array size, rounded up to a multiple of 16.
 
@@ -52,15 +52,17 @@ The size passed to `OperatorNew` is the object or array size, rounded up to a mu
 Del n
 Del box
 DelArr buf
+DelArr data
+DelArr this->data
 ```
 
-`Del` calls `OperatorDelete`. `DelArr` calls `OperatorDeleteArray`. The operand must be a local pointer.
+`Del` runs the class destructor when the pointer names a class that needs destruction, then calls `OperatorDelete`. `DelArr` calls `OperatorDeleteArray`. The operand is a local pointer, or an instance pointer field named directly or as `this->field`.
 
 `Del` and `DelArr` do not clear the pointer. Using the pointer after release is left as ordinary memory access.
 
 ## Stack allocation
 
-Locals, parameters, and local arrays live on the stack for the lifetime of the function. Returning the address of an ordinary stack local is unsafe. String-initialized local arrays are an exception because they live in `.data`.
+Locals, parameters, and local arrays live on the stack for the lifetime of the function. A class local is destroyed when its scope ends or when `Return` leaves the function. Returning the address of an ordinary stack local is unsafe. String-initialized local arrays are an exception because they live in `.data`.
 
 ## Globals
 

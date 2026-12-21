@@ -19,7 +19,7 @@ Class Box
 }
 ```
 
-The class header is followed by `{` on the next line. Members, constructors, methods, and operator overloads live in the class body.
+The class header is followed by `{` on the next line. Members, constructors, destructors, methods, operator overloads, and conversion operators live in the class body.
 
 ## Object layout
 
@@ -31,9 +31,11 @@ A stack object is constructed with the class name as the type:
 
 ```text
 Box local(4)
+Box empty
+Box alsoEmpty()
 ```
 
-The compiler zeros the object, stores the type id, and calls the constructor.
+The compiler zeros the object, stores the type id, and calls the constructor. `Box empty` and `Box empty()` both call the default constructor.
 
 ## Constructors
 
@@ -56,9 +58,38 @@ Box(Move Box *src)
 }
 ```
 
-If no constructor matches the arguments, compilation fails.
+If no constructor matches the arguments, compilation fails. A declaration with no argument list uses the constructor that takes no parameters.
 
 `this` is a pointer to the object. Fields are written as `this->field` or, inside the class, by the field name.
+
+## Destructors
+
+A destructor is named `~` followed by the class name. It takes no parameters. A class has at most one destructor.
+
+```text
+Class Box
+{
+	UInt_64 value
+
+	Box(UInt_64 v)
+	{
+		this->value = v
+	}
+
+	~Box()
+	{
+		this->value = 0
+	}
+}
+```
+
+The compiler calls the destructor when a stack object leaves its scope, when `Return` leaves the function, and when `Del` releases a heap object. Locals are destroyed in reverse order of construction. After the destructor body, class-typed fields are destroyed, then the base destructor runs. A destructor may release pointer fields with `Del` or `DelArr`. Pointer fields are left to that destructor body.
+
+A derived class that needs destruction and defines no destructor still runs field and base destructors. `Del` uses the destructor of the pointer's class type.
+
+Assignment destroys the destination object before the new value is written, unless the class defines an assignment operator.
+
+A moved-from object is still destroyed. Leave it in a state the destructor can accept.
 
 ## Methods
 
@@ -74,7 +105,9 @@ Static UInt_64 Count()
 }
 ```
 
-An instance method receives `this`. A `Static` method has no `this` and is called on the class or on an object:
+An instance method receives `this`. A method marked `Const` is written `Get() Const`. It may be called on a `Const` object and cannot modify `this`. See [Visibility, Static, and Const](Visibility-Static-and-Const).
+
+A `Static` method has no `this` and is called on the class or on an object:
 
 ```text
 Box.Count()
@@ -120,7 +153,7 @@ Box stack(4)
 stack.Get()
 ```
 
-`Del` releases a heap object through the heap unit. Stack objects end with the function.
+`Del` runs the destructor when the pointer's class needs one, then releases the heap object through the heap unit. Stack objects are destroyed when their scope ends.
 
 ## Class values
 
@@ -133,4 +166,4 @@ Buf c = Make(7)
 c = Make(9)
 ```
 
-See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+A class may also convert to another type. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).

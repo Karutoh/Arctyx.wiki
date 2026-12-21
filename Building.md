@@ -40,15 +40,15 @@ build/Heap_*.arc
 Windows MSVC builds:
 
 ```text
-build/ArctyxTools.exe
-build/Arctyx.dll
-build/plugins/architectures/x64Arch.dll
-build/plugins/architectures/aarch64Arch.dll
-build/plugins/languages/ArctyxLang.dll
+build/Release/ArctyxTools.exe
+build/Release/Arctyx.dll
+build/Release/plugins/architectures/x64Arch.dll
+build/Release/plugins/architectures/aarch64Arch.dll
+build/Release/plugins/languages/ArctyxLang.dll
 build/Heap_*.arc
 ```
 
-A Visual Studio generator places those files under `build/Release` or `build/Debug`. CLion Ninja builds use a directory such as `cmake-build-debug`. macOS uses `libArctyx.dylib` and `.dylib` plugins.
+A Visual Studio generator places the executable, compiler library, and plugins under `build/Release` or `build/Debug`. Heap units are copied into `build`. CLion Ninja builds use a directory such as `cmake-build-debug`. macOS uses `libArctyx.dylib` and `.dylib` plugins.
 
 Plugins must sit next to `ArctyxTools`:
 

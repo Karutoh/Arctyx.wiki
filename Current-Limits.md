@@ -17,6 +17,7 @@ The compiler leaves these cases as ordinary machine operations:
 
 - `&constLocal` produces an address. A later store through that pointer can change the local.
 - `Const UInt_64 *p` freezes the pointer binding. The pointee can still be written through `*p`.
+- `Const Box *p` likewise freezes the pointer binding. Calls through `p` are not limited to `Const` methods.
 
 ## Static visibility
 
@@ -42,7 +43,9 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 ## Language surface still narrow
 
 - Templates take type parameters and instantiate on use. Value template parameters are absent.
+- Conversion operators apply to a named class local or `this`. A temporary class value is not converted.
 - Inheritance is single-parent.
+- `Del` runs the destructor of the pointer's class type. A base pointer does not select a derived destructor.
 - `Extern` follows the C ABI of the target and returns one value.
 - There is no exception system. Errors are return values or process exit codes.
 

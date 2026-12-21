@@ -34,6 +34,8 @@ Keywords are case-insensitive: `Return`, `return`, and `RETURN` are the same key
 
 `True` and `False` are boolean literals. They are also case-insensitive.
 
+`Null` is the null pointer literal. The spelling is case-sensitive.
+
 `Alias` is a declaration keyword only when it is the first token of a line. Elsewhere, `alias` is an identifier.
 
 ## Keywords

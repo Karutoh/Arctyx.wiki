@@ -1,6 +1,6 @@
 # Compiler Usage
 
-`ArctyxTools` compiles one translation unit, applies includes and libraries, generates machine code, and links the result.
+`ArctyxTools` compiles one translation unit, applies includes and libraries, generates machine code, and links the result. The input may be an `.arc` source file or an `.arctyx` project file.
 
 ## Command line
 
@@ -25,6 +25,42 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 | `--gui` | Windows GUI subsystem. The process starts without a console. |
 
 `--library` and `--shared` are compile modes. An ordinary invocation produces an executable.
+
+## Project files
+
+`<input>` may end in `.arctyx`. The project file is a list of `key=value` lines. Blank lines and lines that start with `#` are ignored.
+
+| Key | Meaning |
+| --- | --- |
+| `entry` | Source file to compile, relative to the project file. Required. |
+| `output` | Output path, relative to the project file. |
+| `name` | Used as the output name when `output` is omitted. |
+| `arch` | Target architecture. |
+| `target` | Target OS. |
+| `mode` | `debug` enables debug information. |
+| `gui` | `1`, `true`, `yes`, or `gui` selects the Windows GUI subsystem. |
+| `heap` | Heap unit relative to the project file. |
+
+Command-line `--arch`, `--target`, `--heap`, `-g`, and `--gui` override the matching project values. A positional output path overrides `output` and `name`. Other keys, such as `version`, `folder`, `file`, and Studio session fields, are ignored by the compiler.
+
+On Windows, a project output with no `.exe` suffix receives `.exe`.
+
+```text
+# Application
+version=1
+name=App
+entry=src/Main.arc
+output=App
+arch=x64
+target=windows
+mode=debug
+gui=1
+```
+
+```bash
+./build/ArctyxTools path/to/App.arctyx
+./build/ArctyxTools --arch aarch64 --target linux path/to/App.arctyx
+```
 
 ## What each mode does
 
@@ -82,6 +118,12 @@ Shared library:
 
 ```bash
 ./build/ArctyxTools --shared --arch x64 --target linux math.arc math.so
+```
+
+Project file:
+
+```bash
+./build/ArctyxTools path/to/App.arctyx
 ```
 
 Debug build:

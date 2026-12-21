@@ -16,7 +16,7 @@
 | `.` `->` | class and struct member access |
 | `::` | namespace and enum qualification |
 | `[]` | indexing |
-| `(T)` | cast |
+| `(T)` `(T *)` `(Const T *)` | cast |
 
 Logical conditions treat zero as false and any other value as true.
 
@@ -84,3 +84,5 @@ UInt_64 first = Pair(11, 12)
 ## Class operators
 
 When the left operand is a class object, `+`, `==`, `=`, and the other overloadable operators call the class method of that name. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+
+A C-style cast such as `(UInt_64)obj` or `(Const Char_8 *)obj` uses the class conversion operator when the operand is a class object or `this`.

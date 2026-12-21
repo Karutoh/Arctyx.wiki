@@ -37,7 +37,13 @@ UInt_64 n = *p
 *p = 20
 ```
 
-`&` takes the address of a local or global. `*` loads or stores through a pointer.
+`&` takes the address of a local or global. `*` loads or stores through a pointer. `Null` is a null pointer:
+
+```text
+UInt_64 *empty = Null
+If (empty == Null)
+	Return
+```
 
 Member access on a pointer uses `->`. Member access on an object uses `.`:
 

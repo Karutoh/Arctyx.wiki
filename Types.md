@@ -31,7 +31,7 @@ Char_8 *text
 Box *box
 ```
 
-A pointer is 8 bytes on the supported 64-bit targets. `T *` can point at a primitive, a class, a struct, or another pointer.
+A pointer is 8 bytes on the supported 64-bit targets. `T *` can point at a primitive, a class, a struct, or another pointer. `Null` is the null pointer constant with value 0.
 
 ## Arrays
 

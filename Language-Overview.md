@@ -4,7 +4,7 @@ Arctyx is a compiled systems language with classes, pointers, templates, and man
 
 ## Source files
 
-Source files use the `.arc` extension. A program is a set of declarations: functions, classes, structs, enums, namespaces, globals, and directives.
+Source files use the `.arc` extension. A program is a set of declarations: functions, classes, structs, enums, namespaces, globals, and directives. An `.arctyx` project file names the entry source and the build settings. See [Compiler Usage](Compiler-Usage).
 
 ## Entry point
 
@@ -47,6 +47,7 @@ A function header must end with `)`. The body brace belongs on the following lin
 
 - Primitives have fixed widths.
 - Pointers are written `T *`.
+- `Null` is the null pointer literal.
 - Local arrays live on the stack.
 - `New` allocates from the heap unit.
 - `Del` and `DelArr` release heap objects.
@@ -59,7 +60,7 @@ See [Memory and Heap](Memory-and-Heap).
 
 ## Types with behavior
 
-- `Class` supports methods, constructors, inheritance, reflection, and operator overloads.
+- `Class` supports methods, constructors, destructors, inheritance, reflection, operator overloads, and conversion operators.
 - `Struct` groups fields.
 - `Enum` defines named `UInt_64` constants.
 - Templates generate classes, structs, and functions for concrete type arguments.

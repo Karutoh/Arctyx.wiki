@@ -132,6 +132,39 @@ Void =(Move Buf *src)
 }
 ```
 
+## Conversion operators
+
+A class may convert to another type with a cast overload. The destination type is the operator name, followed by empty `()`. The operator returns the converted value.
+
+```text
+Class Text
+{
+	Priv Char_8 *data
+	UInt_64 len
+
+	Const Char_8 *()
+	{
+		Return this->data
+	}
+
+	UInt_64()
+	{
+		Return this->len
+	}
+}
+
+Text t
+Char_8 *p = t
+UInt_64 n = t
+UInt_64 m = (UInt_64)t
+```
+
+The same overload is used for an implicit conversion and for an explicit cast. An implicit conversion applies when a class object or `this` is used where the destination type is expected: a function argument, a local initializer, an assignment, or a `Return`. A C-style cast such as `(UInt_64)t` or `(Const Char_8 *)t` uses that overload as well.
+
+`Const` on the destination is part of the written type. After `Const` is stripped, `Const Char_8 *` matches a `Char_8 *` destination. To let a `Const` object convert, mark the operator `Const` after `()`: `Const Char_8 *() Const`.
+
+A derived class inherits conversions from its parent. A class may define one conversion for each destination type and pointer form.
+
 ## Overload selection
 
 A named right-hand object uses the copy operator when one exists. `Move` or a temporary uses the move operator. If only one assignment operator exists, the compiler uses the available match when the rules above allow it.

@@ -144,6 +144,46 @@ After construction, `this->tag = 1` is rejected.
 
 `Static Const` class members with a literal initializer are immediate constants.
 
+A `Const` class object keeps that immutability after construction. Assignment of the object, assignment of a field, and a call to a method that is not `Const` are rejected.
+
+## Const methods
+
+A method marked `Const` may be called on a `Const` object. Inside that method, `this` is `Const`, so field writes and calls to non-`Const` methods are rejected.
+
+```text
+Class Box
+{
+	UInt_64 value
+
+	Box(UInt_64 v)
+	{
+		this->value = v
+	}
+
+	UInt_64 Get() Const
+	{
+		Return this->value
+	}
+
+	Void Set(UInt_64 v)
+	{
+		this->value = v
+		Return
+	}
+}
+
+Const Box b(4)
+UInt_64 n = b.Get()
+```
+
+`b.Set(1)` fails because `Set` is not `Const`. A non-`Const` object may call both `Const` and non-`Const` methods.
+
+Write `Const` after the closing parenthesis: `UInt_64 Get() Const`. A conversion operator follows the same rule. `Const Char_8 *() Const` is a `Const` conversion, so a `Const` object may convert through it. Constructors and destructors cannot be `Const`.
+
+```text
+Cannot call 'Set' on Const 'b'.
+```
+
 ## Const parameters
 
 ```text
