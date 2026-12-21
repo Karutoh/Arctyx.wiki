@@ -1,6 +1,6 @@
 # Includes and Libraries
 
-Arctyx has two source-level directives: `#include` and `#library`.
+Arctyx has one source-level directive: `#include`. Compiled libraries are linked from the command line or from a project file.
 
 ## `#include`
 
@@ -15,26 +15,31 @@ Filename tags apply to the included name. See [Targets and Source Files](Targets
 
 A file is included once. A second include of the same resolved path is ignored.
 
-The included unit may itself contain `#include` and `#library` directives.
+The included unit may itself contain `#include` directives.
 
-## `#library`
+`#include` must appear at the start of a line, after optional spaces or tabs. The path is quoted.
 
-```text
-#library "math"
-#library "math.arclib"
-#library "math.so"
-#library "math.dll"
-#library "math.dylib"
+## Linking a library
+
+Pass each compiled library before the source:
+
+```bash
+./build/ArctyxTools -g -o ./app ./math.arclib ./app.arc
+./build/ArctyxTools -g -o ./app ./math.so ./app.arc
 ```
 
-`#library` loads a compiled Arctyx library.
+`--link` is also accepted:
+
+```bash
+./build/ArctyxTools --link math.arclib app.arc app
+```
+
+A project file may list `library=` entries. Relative project paths resolve from the project file. Relative library inputs on the command line resolve from the current directory. A relative `--link` path is resolved from the source file. When the command line names any library, that list replaces the project's `library=` entries.
 
 | Extension | Kind |
 | --- | --- |
-| `.arclib` or omitted | Static Arctyx library. Code and data are linked into the consumer. |
+| `.arclib` | Static Arctyx library. Code and data are linked into the consumer. |
 | `.so`, `.dll`, `.dylib` | Shared library. Signatures and templates are imported. Code stays in the shared object. |
-
-The path is resolved relative to the file that contains the directive. Absolute paths are accepted, including Windows drive paths such as `C:/libs/math.arclib`.
 
 ## Static `.arclib` files
 
@@ -52,7 +57,7 @@ Consumers can instantiate templates that the library stored, using the type argu
 
 ## Shared libraries
 
-A shared library written by `--shared` contains native code plus an Arctyx metadata section. `#library "math.so"` reads that metadata so the consumer can call exported Arctyx functions, construct exported classes, and instantiate exported templates.
+A shared library written by `--shared` contains native code plus an Arctyx metadata section. Linking `math.so` reads that metadata so the consumer can call exported Arctyx functions, construct exported classes, and instantiate exported templates.
 
 Place the shared library where the consumer can load it at runtime, according to the target OS.
 
@@ -65,10 +70,6 @@ Shared libraries hide:
 
 Class `Static` members remain exported because their names contain a `.`.
 
-## Directives versus language keywords
-
-`#include` and `#library` are preprocessor-style directives. They must appear at the start of a line, after optional spaces or tabs. The path is quoted.
-
 ## Library compile workflow
 
 Library author:
@@ -80,13 +81,9 @@ Library author:
 
 Consumer:
 
-```text
-#library "math.arclib"
-#library "math.so"
-```
-
 ```bash
-./build/ArctyxTools app.arc app
+./build/ArctyxTools -o app math.arclib app.arc
+./build/ArctyxTools -o app math.so app.arc
 ```
 
 Aliases that name a library template must be declared with that template, inside the library. A consumer may use an alias exported by the library. A consumer may not declare a new alias for a library template.

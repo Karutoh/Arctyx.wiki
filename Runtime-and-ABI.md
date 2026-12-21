@@ -52,7 +52,7 @@ The linker writes a small entry stub:
 
 Linux uses the `exit` syscall. macOS calls `exit` from `/usr/lib/libSystem.B.dylib`. Windows calls `ExitProcess`.
 
-Windows executables use the console subsystem by default, with a detached allocation policy. `--gui` selects the GUI subsystem. Shared libraries keep the console subsystem.
+Windows executables use the console subsystem by default, with a detached allocation policy. `--gui` selects the GUI subsystem. `--console` selects the console subsystem and overrides project `gui=1`. Shared libraries keep the console subsystem.
 
 ## Heap calls
 

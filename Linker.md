@@ -59,7 +59,7 @@ Small Windows PE images keep `.data` at RVA `0x5000`. If `.text` and `.rdata` gr
 
 ## Debug information
 
-`-g` / `--debug` adds DWARF sections:
+`-g` / `--debug` adds DWARF sections. `--release` omits them, even when a project file has `mode=debug`:
 
 - `.debug_abbrev`
 - `.debug_info`

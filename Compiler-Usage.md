@@ -5,10 +5,10 @@
 ## Command line
 
 ```text
-ArctyxTools [options] <input> [output]
+ArctyxTools [options] [-o output] [library ...] <input>
 ```
 
-Flags come **before** the input path. The output path is positional. There is no `-o` flag.
+Flags come **before** the input path. Compiled libraries are listed before the source. `-o` names the output. A positional output after the source is still accepted.
 
 With no arguments, the tool compiles `../Main.arc` to `Main`.
 
@@ -19,12 +19,27 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 | `--arch x64` or `--arch aarch64` | Target architecture. Default is the host architecture. |
 | `--target linux`, `--target windows`, or `--target macos` | Target OS. Default is the host OS. Accepted aliases include `win`, `win64`, `mac`, `darwin`, and `osx`. |
 | `--heap <path>` | Heap unit loaded for executables and shared libraries. Filename tags apply to this path. A relative path is resolved from the source file. Omit this flag to load `Heap` from the Arctyx root next to `ArctyxTools`. |
-| `--library` | Write a static `.arclib`. Default output is `out.arclib`. |
-| `--shared` | Write a shared library. Default output is `out.so`, `out.dll`, or `out.dylib`. |
-| `-g` or `--debug` | Emit DWARF debug information. |
-| `--gui` | Windows GUI subsystem. The process starts without a console. |
+| `--entry <path>` | Project entry source. A relative path is resolved from the project file. |
+| `--executable` | Write an executable. Overrides a project `kind`. |
+| `--library` | Write a static `.arclib`. Default output is `out.arclib`. Overrides a project `kind`. |
+| `--shared` | Write a shared library. Default output is `out.so`, `out.dll`, or `out.dylib`. Overrides a project `kind`. |
+| `-o <path>` or `--output <path>` | Output path. |
+| `--link <path>` | Link against a compiled `.arclib`, `.so`, `.dll`, or `.dylib`. Repeat for each library. A relative `--link` path is resolved from the source file. CLI libraries replace a project's `library=` list. |
+| `-g` or `--debug` | Emit DWARF debug information. Overrides project `mode=release`. |
+| `--release` | Omit debug information. Overrides project `mode=debug`. |
+| `--gui` | Windows GUI subsystem. The process starts without a console. Overrides project `gui=0`. |
+| `--console` | Windows console subsystem. Overrides project `gui=1`. |
 
-`--library` and `--shared` are compile modes. An ordinary invocation produces an executable.
+A library file may also appear as an input before the source:
+
+```bash
+./build/ArctyxTools -g -o ./app.exe ./math.arclib ./app.arc
+./build/ArctyxTools -g -o ./app.exe ./math.so ./app.arc
+```
+
+Relative library inputs are resolved from the current directory.
+
+`--executable`, `--library`, and `--shared` are compile modes. An ordinary invocation produces an executable.
 
 ## Project files
 
@@ -37,11 +52,13 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 | `name` | Used as the output name when `output` is omitted. |
 | `arch` | Target architecture. |
 | `target` | Target OS. |
-| `mode` | `debug` enables debug information. |
+| `mode` | `debug` enables debug information. `release` omits debug information. |
+| `kind` | `executable`, `library`, or `shared`. Default is an executable. |
 | `gui` | `1`, `true`, `yes`, or `gui` selects the Windows GUI subsystem. |
 | `heap` | Heap unit relative to the project file. |
+| `library` | Compiled library to link against. Repeat the key for each library. Relative paths resolve from the project file. |
 
-Command-line `--arch`, `--target`, `--heap`, `-g`, and `--gui` override the matching project values. A positional output path overrides `output` and `name`. Other keys, such as `version`, `folder`, `file`, and Studio session fields, are ignored by the compiler.
+Command-line flags override the matching project values. `--arch`, `--target`, `--heap`, `--entry`, `-o`, `--debug`, `--release`, `--gui`, `--console`, `--executable`, `--library`, and `--shared` each replace the corresponding project key. A positional output path overrides `output` and `name`. Libraries on the command line, either as `--link` or as inputs before the project file, replace the project's `library=` list. Other keys, such as `version`, `folder`, `file`, and Studio session fields, are ignored by the compiler.
 
 On Windows, a project output with no `.exe` suffix receives `.exe`.
 
@@ -54,12 +71,14 @@ output=App
 arch=x64
 target=windows
 mode=debug
+kind=executable
 gui=1
+library=libs/math.arclib
 ```
 
 ```bash
 ./build/ArctyxTools path/to/App.arctyx
-./build/ArctyxTools --arch aarch64 --target linux path/to/App.arctyx
+./build/ArctyxTools --arch aarch64 --target linux --release -o /tmp/App path/to/App.arctyx
 ```
 
 ## What each mode does
@@ -68,7 +87,7 @@ gui=1
 
 1. Resolves the input with filename tags.
 2. Loads the heap unit.
-3. Expands `#include` and `#library`.
+3. Expands `#include` and loads linked libraries.
 4. Compiles and links an executable for `--target`.
 5. Requires a global `Main` declared outside any namespace.
 
@@ -124,12 +143,13 @@ Project file:
 
 ```bash
 ./build/ArctyxTools path/to/App.arctyx
+./build/ArctyxTools --release --console --target linux -o /tmp/App path/to/App.arctyx
 ```
 
 Debug build:
 
 ```bash
-./build/ArctyxTools -g app.arc app
+./build/ArctyxTools -g -o app app.arc
 ```
 
 Explicit heap unit:
@@ -146,7 +166,7 @@ The tool prints progress such as plugin loading, include processing, compilation
 
 Windows executables use the console subsystem with a detached allocation policy. Launching them does not create a console window, and Command Prompt waits for them to finish. A program can still write to inherited console handles, attach to a parent terminal, or allocate a console when the process has none. Shared libraries keep the console subsystem.
 
-`--gui` selects the Windows GUI subsystem. Those programs start without a console and use the same attach and allocate path when they need one.
+`--gui` selects the Windows GUI subsystem. Those programs start without a console and use the same attach and allocate path when they need one. `--console` selects the console subsystem and overrides project `gui=1`.
 
 ## Default heap unit
 

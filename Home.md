@@ -36,13 +36,14 @@ The standard support library is under development and is omitted from this wiki.
 
 ## Quick compile
 
-Flags come before the input path. The output path is positional.
+Flags come before the input path. Libraries are listed before the source. `-o` names the output.
 
 ```bash
 ./build/ArctyxTools Main.arc Main
+./build/ArctyxTools -g -o ./app ./math.arclib ./app.arc
 ./build/ArctyxTools path/to/App.arctyx
 ```
 
-`--arch` defaults to the host architecture. `--target` defaults to the host OS. An `.arctyx` project file supplies `entry`, `output`, `arch`, `target`, and `mode`. Command-line flags override the matching project values.
+`--arch` defaults to the host architecture. `--target` defaults to the host OS. An `.arctyx` project file supplies `entry`, `output`, `arch`, `target`, `mode`, `kind`, `gui`, `heap`, and `library=`. Command-line flags override the matching project values, including `--release`, `--console`, `--executable`, `--entry`, and `--link`.
 
-An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. `Null` is the null pointer literal. Namespace members use `::`, as in `ehs::Console::Write`. On Windows, `--gui` selects the GUI subsystem.
+An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. `Null` is the null pointer literal. Namespace members use `::`, as in `ehs::Console::Write`. On Windows, `--gui` selects the GUI subsystem and `--console` selects the console subsystem.

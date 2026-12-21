@@ -123,7 +123,6 @@ Color::Green
 
 ```text
 #include "unit.arc"
-#library "unit.arclib"
 ```
 
 See [Includes and Libraries](Includes-and-Libraries).

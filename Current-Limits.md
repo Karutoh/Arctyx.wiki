@@ -51,5 +51,5 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 
 ## Tooling
 
-- `-g` emits DWARF for source-level debugging.
+- `-g` emits DWARF for source-level debugging. `--release` omits debug information.
 - The standard support library is under development and is omitted from this wiki.

@@ -53,11 +53,13 @@ Template source is kept so a later use can instantiate a new argument list.
 
 ## Libraries and templates
 
-A `--library` or `--shared` build stores template source in the library. A consumer that `#library`s that unit can instantiate the template with its own type arguments.
+A `--library` or `--shared` build stores template source in the library. A consumer that links that unit can instantiate the template with its own type arguments.
+
+```bash
+./build/ArctyxTools -o app slot.arclib app.arc
+```
 
 ```text
-#library "slot.arclib"
-
 Slot<UInt_64> s(11)
 ```
 

@@ -13,10 +13,18 @@ Language errors include the source file and line, as in `Main.arc:12: Cannot ass
 | `Missing OS after --target` | `--target` was given with no OS. |
 | `Unknown --target; use linux, windows, or macos.` | The OS name is not recognized. |
 | `Missing path after --heap.` | `--heap` was given with no path. |
+| `Missing path after --link.` | `--link` was given with no path. |
+| `Missing path after --entry.` | `--entry` was given with no path. |
+| `Missing path after -o.` | `-o` or `--output` was given with no path. |
+| `Missing input after -o.` | `-o` was given with no source or project file. |
+| `Expected a library before the source: ...` | A non-library path appeared before the source when `-o` was used. |
+| `Missing source after library inputs.` | Only library paths were given. |
+| `Unexpected argument: ...` | An extra path or a flag appeared after the input. Flags belong before the input. |
 | `Project file not found: ...` | The `.arctyx` path does not exist. |
 | `Could not read project file: ...` | The `.arctyx` file could not be opened. |
 | `Project file is missing entry=: ...` | The project file has no `entry` key. |
 | `Unknown project target "..."; use linux, windows, or macos.` | `target=` is not a recognized OS. |
+| `Unknown project kind "..."; use executable, library, or shared.` | `kind=` is not a recognized output kind. |
 
 ## Source selection
 
@@ -32,7 +40,8 @@ Language errors include the source file and line, as in `Main.arc:12: Cannot ass
 | Message | Cause |
 | --- | --- |
 | `Could not open include "..."` | The `#include` path does not resolve. |
-| `Could not open library "..."` | The `#library` path does not resolve. |
+| `Could not open library "..."` | The linked library path does not resolve. |
+| `#library was removed; ...` | Source still contains `#library`. Pass the library on the command line or list `library=` in the project file. |
 | `Could not read shared library "..."` | The shared library has no readable Arctyx metadata. |
 | `Could not open heap unit "..."` | `--heap` or the default `Heap` unit next to `ArctyxTools` cannot be loaded. Relative heap paths resolve from the source file. |
 | `Heap OperatorNew not found.` | The heap unit does not define `OperatorNew`. |
