@@ -37,6 +37,15 @@ Box alsoEmpty()
 
 The compiler zeros the object, stores the type id, and calls the constructor. `Box empty` and `Box empty()` both call the default constructor.
 
+A file-scope class object is constructed at startup. A declaration with constructor arguments runs that constructor before `Main`:
+
+```text
+Box g(4)
+Box empty
+```
+
+`Box g(4)` calls `Box(UInt_64)`. `Box empty` calls the default constructor.
+
 ## Constructors
 
 A constructor has the class name and a parameter list. Overloads are distinguished by parameter types and by `Move`.
@@ -107,14 +116,17 @@ Static UInt_64 Count()
 
 An instance method receives `this`. A method marked `Const` is written `Get() Const`. It may be called on a `Const` object and cannot modify `this`. See [Visibility, Static, and Const](Visibility-Static-and-Const).
 
-A `Static` method has no `this` and is called on the class or on an object:
+A `Static` method has no `this`. Call it with `::` on the class name:
 
 ```text
-Box.Count()
-box->Count()
+Box::Count()
 ```
 
-A method call needs an object, except for `Static` methods called through the class name.
+Inside the class, the short name `Count()` still works. `Box.Count()`, `box.Count()`, and `box->Count()` are rejected with `Static method 'Count' is called as Box::Count().`
+
+Methods may be overloaded by parameter types. Two methods with the same name and the same parameters are rejected.
+
+A method call needs an object, except for `Static` methods called as `Class::Method()`.
 
 ## Inheritance
 
@@ -154,6 +166,8 @@ stack.Get()
 ```
 
 `Del` runs the destructor when the pointer's class needs one, then releases the heap object through the heap unit. Stack objects are destroyed when their scope ends.
+
+`New Box[n]` allocates a class array, writes a count cookie, and default-constructs each element. `DelArr` destroys those elements from last to first, then releases the allocation. See [Memory and Heap](Memory-and-Heap).
 
 ## Class values
 

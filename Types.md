@@ -56,7 +56,7 @@ UInt_64 *words = New UInt_64[4]
 UInt_8 *filled = New UInt_8[] = {1, 2, 3}
 ```
 
-`New T[N]` allocates `N` elements of `T`. Heap array initializers require a primitive element type.
+`New T[N]` allocates `N` elements of `T`. `New Class[N]` default-constructs each class element. Heap array initializers require a primitive element type.
 
 ## Classes
 

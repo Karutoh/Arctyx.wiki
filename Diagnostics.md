@@ -66,6 +66,10 @@ Language errors include the source file and line, as in `Main.arc:12: Cannot ass
 | `No global entry function found. ...` | An executable has no global `Main`. |
 | `Syscall is only available for --target linux or macos.` | `Syscall` was used for a Windows target. |
 | `Namespace access uses '::', as in ehs::Console::Write.` | A namespace member used `.` for qualification. |
+| `Static method 'Method' is called as Class::Method().` | A static method used `.` or `->`. |
+| `Function 'Name' requires a namespace, as in Ns::Name.` | A namespaced function was called by the short name from outside that namespace. |
+| `Function Name is already defined with the same parameters.` | Two functions or methods share a name and a parameter list. |
+| `Template Name is already defined.` | A class or struct template name was defined twice. |
 | `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class. |
 | `No matching constructor for T.` | Constructor arguments match no overload, including a default construction with no matching constructor that takes no parameters. |
 | `Multi-value assignment needs a function call on the right.` | The right-hand side is not a call. |

@@ -2,7 +2,7 @@
 
 This wiki documents **ArctyxTools**, the Arctyx compiler and linker, and the **Arctyx language**.
 
-The standard support library is under development and is omitted from this wiki.
+Heap units ship with ArctyxTools. Application libraries live outside this wiki.
 
 ## Toolchain
 
@@ -46,4 +46,4 @@ Flags come before the input path. Libraries are listed before the source. `-o` n
 
 `--arch` defaults to the host architecture. `--target` defaults to the host OS. An `.arctyx` project file supplies `entry`, `output`, `arch`, `target`, `mode`, `kind`, `gui`, `heap`, and `library=`. Command-line flags override the matching project values, including `--release`, `--console`, `--executable`, `--entry`, and `--link`.
 
-An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. `Null` is the null pointer literal. Namespace members use `::`, as in `ehs::Console::Write`. On Windows, `--gui` selects the GUI subsystem and `--console` selects the console subsystem.
+An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. `Null` is the null pointer literal. Namespace members use `::`, as in `ehs::Console::Write`. A static method is called as `Box::Count()`. On Windows, `--gui` selects the GUI subsystem and `--console` selects the console subsystem.

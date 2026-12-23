@@ -20,7 +20,7 @@ Namespace Math
 }
 ```
 
-Namespaces nest. A declaration inside `Math` is named `Math::Add` in the symbol table. Calls may use the short name when it is unique, or the full path with `::`:
+Namespaces nest. A declaration inside `Math` is named `Math::Add` in the symbol table. From outside that namespace, the call uses `::`:
 
 ```text
 Math::Add(1, 2)
@@ -28,9 +28,13 @@ Math::Detail::Scale(3)
 ehs::Console::Write(text, len)
 ```
 
+A bare call such as `Add(1, 2)` from `Main` is rejected with `Function 'Add' requires a namespace, as in Math::Add.` Inside `Math`, a function may call `Add` by the short name.
+
+The same identifier and parameter list may appear in two namespaces. The callee then names the namespace, as in `A::Val()` and `B::Val()`.
+
 Namespace members use `::`. A dotted form such as `Math.Add` is rejected with `Namespace access uses '::', as in ehs::Console::Write.`
 
-Class and struct members use `.` and `->`. `Box.Count()` calls a class static method.
+Class and struct members use `.` and `->`. A class static method is called as `Box::Count()`.
 
 `Main` must stay outside every namespace.
 

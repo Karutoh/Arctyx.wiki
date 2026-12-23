@@ -40,11 +40,14 @@ UInt_8 *buf = New UInt_8[4]
 UInt_8 *filled = New UInt_8[] = {1, 2, 3}
 Box *box = New Box()
 Box *made = New Box(4)
+Box *items = New Box[3]
 ```
 
 `New Type` allocates one object. `New Type(value)` allocates a primitive and stores the initializer. `New Type[count]` allocates an array. `New Class` and `New Class(...)` allocate a class, write the type id, and run the matching constructor.
 
-The size passed to `OperatorNew` is the object or array size, rounded up to a multiple of 16.
+`New Class[count]` allocates eight extra bytes, stores the element count, and default-constructs each element. The returned pointer names the first element.
+
+The size passed to `OperatorNew` is the object or array size, rounded up to a multiple of 16. A class array includes the count cookie in that size.
 
 ## Del and DelArr
 
@@ -56,7 +59,7 @@ DelArr data
 DelArr this->data
 ```
 
-`Del` runs the class destructor when the pointer names a class that needs destruction, then calls `OperatorDelete`. `DelArr` calls `OperatorDeleteArray`. The operand is a local pointer, or an instance pointer field named directly or as `this->field`.
+`Del` runs the class destructor when the pointer names a class that needs destruction, then calls `OperatorDelete`. `DelArr` of a primitive array calls `OperatorDeleteArray` with the pointer `New` returned. `DelArr` of a class array reads the count cookie, destroys elements from last to first, then calls `OperatorDeleteArray` with the original allocation address. `DelArr` of `Null` is a no-op. The operand is a local pointer, or an instance pointer field named directly or as `this->field`.
 
 `Del` and `DelArr` do not clear the pointer. Using the pointer after release is left as ordinary memory access.
 

@@ -65,7 +65,7 @@ See [Memory and Heap](Memory-and-Heap).
 - `Enum` defines named `UInt_64` constants.
 - Templates generate classes, structs, and functions for concrete type arguments.
 - `Alias` names a class template instantiation.
-- Namespace members use `::`, as in `ehs::Console::Write`. Class and struct members use `.` and `->`. Enum members use `Color::Green`.
+- Namespace members use `::`, as in `ehs::Console::Write`. Class and struct members use `.` and `->`. A static method is called as `Box::Count()`. Enum members use `Color::Green`.
 
 ## Interop
 

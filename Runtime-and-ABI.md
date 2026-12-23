@@ -56,7 +56,7 @@ Windows executables use the console subsystem by default, with a detached alloca
 
 ## Heap calls
 
-`New` calls `OperatorNew` with the rounded size in the first argument register. `Del` and `DelArr` pass the pointer in the first argument register.
+`New` calls `OperatorNew` with the rounded size in the first argument register. `Del` passes the object pointer to `OperatorDelete`. `DelArr` of a primitive array passes the pointer `New` returned. `DelArr` of a class array passes the original allocation address, which sits eight bytes before the first element.
 
 ## Object format notes
 

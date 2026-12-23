@@ -37,7 +37,7 @@ build/plugins/languages/libArctyxLang.so
 build/Heap_*.arc
 ```
 
-Windows MSVC builds:
+Windows MSVC builds with a Visual Studio generator:
 
 ```text
 build/Release/ArctyxTools.exe
@@ -48,7 +48,7 @@ build/Release/plugins/languages/ArctyxLang.dll
 build/Heap_*.arc
 ```
 
-A Visual Studio generator places the executable, compiler library, and plugins under `build/Release` or `build/Debug`. Heap units are copied into `build`. CLion Ninja builds use a directory such as `cmake-build-debug`. macOS uses `libArctyx.dylib` and `.dylib` plugins.
+CLion Ninja builds write the same files into the CLion build directory, such as `cmake-build-release/ArctyxTools.exe` and `cmake-build-release/plugins/languages/ArctyxLang.dll`. Heap units are copied into that build directory. A Visual Studio generator places the executable, compiler library, and plugins under `build/Release` or `build/Debug`, and copies heap units into `build`. macOS uses `libArctyx.dylib` and `.dylib` plugins.
 
 Plugins must sit next to `ArctyxTools`:
 
@@ -73,7 +73,7 @@ Push a `v*` tag to build packages on GitHub and attach them to the matching GitH
 - `arctyx-macos-arm64.tar.gz`
 - `arctyx-macos-x64.tar.gz`
 
-Each package contains `ArctyxTools`, the compiler library, plugins, the heap units, and `std/`. Windows packages also include the MSVC runtime DLLs those binaries need: `vcruntime140.dll`, `vcruntime140_1.dll`, and `msvcp140.dll`. Current packages are listed on the [GitHub Releases](https://github.com/Karutoh/Arctyx/releases) page.
+Each package contains `ArctyxTools`, the compiler library, plugins, and the heap units. Windows packages also include the MSVC runtime DLLs those binaries need: `vcruntime140.dll`, `vcruntime140_1.dll`, and `msvcp140.dll`. Current packages are listed on the [GitHub Releases](https://github.com/Karutoh/Arctyx/releases) page.
 
 Pushes and pull requests to `main` build and smoke-test the same packages. The Windows job configures with Visual Studio x64 and packages `build/Release`.
 

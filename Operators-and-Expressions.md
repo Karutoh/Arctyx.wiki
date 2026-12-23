@@ -5,6 +5,7 @@
 | Operator | Meaning |
 | --- | --- |
 | `=` | assignment |
+| `+=` `-=` `*=` `/=` `%=` `&=` `\|=` `^=` `<<=` `>>=` | compound assignment |
 | `+` `-` `*` `/` `%` | arithmetic |
 | `++` `--` | increment and decrement, prefix or postfix |
 | `<` `>` `<=` `>=` `==` `!=` | comparison |
@@ -14,7 +15,7 @@
 | `&` | address-of, in unary position |
 | `*` | multiply, or dereference in unary position |
 | `.` `->` | class and struct member access |
-| `::` | namespace and enum qualification |
+| `::` | namespace, enum, and static-method qualification |
 | `[]` | indexing |
 | `(T)` `(T *)` `(Const T *)` | cast |
 
@@ -41,6 +42,7 @@ Parentheses group subexpressions. The splitter prefers the lowest-precedence ope
 
 ```text
 n = n + 1
+n += 3
 ++n
 n++
 ```

@@ -110,11 +110,12 @@ String literals used as values are stored in `.data`. A `Char_8` array initializ
 
 ## Scope punctuation
 
-`::` qualifies namespace, enum, and nested namespace names:
+`::` qualifies namespace, enum, nested namespace, and static-method names:
 
 ```text
 ehs::Console::Write
 Color::Green
+Box::Count
 ```
 
 `.` and `->` access class and struct members.

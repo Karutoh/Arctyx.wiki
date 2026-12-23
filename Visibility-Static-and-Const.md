@@ -98,9 +98,9 @@ Class Box
 }
 ```
 
-A static member is one shared variable named `Class.member`. It is read and written as `count` inside the class, and as `Box.Count()` through a static method.
+A static member is one shared variable named `Class.member`. It is read and written as `count` inside the class. A static method is called as `Box::Count()`.
 
-Static methods take no `this`.
+Static methods take no `this`. Inside the class, `Count()` still names the static method. Outside the class, `Box.Count()`, `box.Count()`, and `box->Count()` are rejected.
 
 ## File-scope Static
 

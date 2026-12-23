@@ -46,10 +46,10 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 - Conversion operators apply to a named class local or `this`. A temporary class value is not converted.
 - Inheritance is single-parent.
 - `Del` runs the destructor of the pointer's class type. A base pointer does not select a derived destructor.
+- `New Class[n]` constructs each element and `DelArr` destroys them. Member access on an indexed element such as `items[i].value` is incomplete.
 - `Extern` follows the C ABI of the target and returns one value.
 - There is no exception system. Errors are return values or process exit codes.
 
 ## Tooling
 
 - `-g` emits DWARF for source-level debugging. `--release` omits debug information.
-- The standard support library is under development and is omitted from this wiki.

@@ -41,11 +41,31 @@ UInt_64 m = Max<UInt_64>(3, 8)
 
 The call supplies the type arguments.
 
+Function templates may share a name when their parameter lists differ:
+
+```text
+T Max<T>(T a, T b)
+{
+	If (a > b)
+		Return a
+	Return b
+}
+
+T Max<T>(T a)
+{
+	Return a
+}
+
+UInt_64 m = Max<UInt_64>(3, 8)
+UInt_64 n = Max<UInt_64>(5)
+```
+
 ## Template rules
 
 - The parameter list is written in angle brackets.
 - The template must have a body.
-- A template name may be defined once in a compilation.
+- A class or struct template name may be defined once in a compilation.
+- Function templates may share a name when their parameter lists differ.
 - The argument count must match the parameter count.
 - Nested instantiations such as `Box<Slot<UInt_64>>` are accepted when the argument types are known.
 

@@ -28,6 +28,15 @@ UInt_64 hits[2] = {592, 700}
 
 Globals live in `.data`. A `Const` global with a literal initializer becomes an immediate constant.
 
+A class global is constructed at startup. Constructor arguments run before `Main`:
+
+```text
+Box g(4)
+Box empty
+```
+
+See [Classes](Classes).
+
 ## Pointers
 
 ```text

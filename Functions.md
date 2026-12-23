@@ -31,7 +31,31 @@ Math::Add(90, 20)
 ehs::Console::WriteLn(msg, 6)
 ```
 
-A unique short name also works. See [Namespaces and Enums](Namespaces-and-Enums).
+From outside the namespace, the short name is rejected. Inside the same namespace, the short name works. See [Namespaces and Enums](Namespaces-and-Enums).
+
+## Overloads
+
+Functions and methods may share a name when their parameter lists differ:
+
+```text
+UInt_64 Add(UInt_64 a, UInt_64 b)
+{
+	Return a + b
+}
+
+UInt_64 Add(UInt_64 a)
+{
+	Return a + 1
+}
+```
+
+The call selects the matching parameter list. The same name with the same parameters is rejected:
+
+```text
+Function Add is already defined with the same parameters.
+```
+
+The same identifier and parameters may appear in different namespaces or classes. The callee then names the namespace or class.
 
 ## Parameters
 
