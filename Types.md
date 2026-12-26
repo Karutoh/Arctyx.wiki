@@ -42,7 +42,7 @@ A pointer is 8 bytes. `T` may be a primitive, class, struct, interface, or anoth
 T &name
 ```
 
-A reference names an existing lvalue. Uses of the name read or write the referred object.
+A reference names an existing lvalue. Uses of the name read or write the referred object. See [References](References).
 
 ## Array types
 

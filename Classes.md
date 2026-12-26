@@ -87,6 +87,8 @@ Box(Box &src)
 Box(Mv Box &src)
 ```
 
+Reference parameters are documented on [References](References).
+
 No matching constructor is an error. Constructors cannot be `Const`. If a derived class declares no constructor and the parent chain has one, the compiler generates an implicit default constructor that calls the parent default constructor.
 
 A derived constructor may call the parent:

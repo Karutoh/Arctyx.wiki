@@ -24,7 +24,7 @@ See [Lexical Structure](Lexical-Structure).
 
 See [Types](Types).
 
-Primitives, pointers, references, arrays, classes, interfaces, structs, enums, template instantiations, and function pointers.
+Primitives, pointers, [references](References), arrays, classes, interfaces, structs, enums, template instantiations, and function pointers.
 
 ## Built-in functions
 
@@ -48,7 +48,7 @@ See [Built-in Functions](Built-in-Functions).
 
 See [Keyword Reference](Keyword-Reference) for every keyword and its syntax.
 
-Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, `Defer`, `Return`.
+Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, [`Defer`](Defer), `Return`.
 
 Declarations: `Class`, `Interface`, `Struct`, `Enum`, `Namespace`, `Alias`, `Extern`, `Const`, `Static`, `Priv`, `Prot`, `Virt`.
 

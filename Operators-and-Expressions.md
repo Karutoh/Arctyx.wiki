@@ -90,7 +90,7 @@ bag[i] = v
 rb[1] = 44
 ```
 
-Built-in indexing scales by element size. A class `[]` overload is used when the left operand is a class object. Assignment through `[]` needs the overload to return a pointer or a reference.
+Built-in indexing scales by element size. A class `[]` overload is used when the left operand is a class object. Assignment through `[]` needs the overload to return a pointer or a reference. See [References](References).
 
 ## Class operators
 

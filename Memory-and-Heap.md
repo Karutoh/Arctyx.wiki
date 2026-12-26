@@ -37,6 +37,8 @@ Defer Del box
 Defer DelArr items
 ```
 
+See [Defer](Defer).
+
 ## Stack
 
 Locals, parameters, and local arrays live on the stack. Class locals are destroyed at scope end. Stack class arrays default-construct each element. `items[i].field` accesses an element field. `items.Length` is the element count.

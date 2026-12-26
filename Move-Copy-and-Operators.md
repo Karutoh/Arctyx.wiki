@@ -16,7 +16,7 @@ Buf(Buf *src)
 Buf(Buf &src)
 ```
 
-`Ctor` lookup treats those forms as copy constructors. A by-value parameter such as `Buf(Buf src)` is a different constructor shape.
+`Ctor` lookup treats those forms as copy constructors. A by-value parameter such as `Buf(Buf src)` is a different constructor shape. Reference parameters are documented on [References](References).
 
 ## Move
 

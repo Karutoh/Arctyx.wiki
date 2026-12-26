@@ -79,6 +79,7 @@ String literals used as values are stored in `.data`. A `Char_8` array initializ
 | Token | Use |
 | --- | --- |
 | `::` | Namespace, enum, static method, base method |
+| `&` | Address-of, and the reference type `T &` |
 | `.` | Member of an object or indexed class element |
 | `->` | Member of a pointer |
 | `[]` | Indexing |

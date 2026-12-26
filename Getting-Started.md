@@ -86,4 +86,6 @@ See [Compiler Usage](Compiler-Usage).
 - [Language Overview](Language-Overview) lists every language construct
 - [Keyword Reference](Keyword-Reference) documents every keyword
 - [Built-in Functions](Built-in-Functions) documents `New`, `Sizeof`, `IsA`, and the other compiler functions
+- [References](References) documents `T &` locals, parameters, and returns
+- [Defer](Defer) documents deferred cleanup
 - [Classes](Classes) documents objects

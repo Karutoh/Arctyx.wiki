@@ -13,7 +13,7 @@ Const UInt_64 k = 7
 Static UInt_64 calls = 0
 ```
 
-A local belongs to the block that declares it. Several locals of the same type may share a declaration. A scalar without an initializer is not implicitly zeroed. A reference local needs an lvalue initializer.
+A local belongs to the block that declares it. Several locals of the same type may share a declaration. A scalar without an initializer is not implicitly zeroed. A reference local needs an lvalue initializer. See [References](References).
 
 ## Global variables
 
@@ -101,7 +101,7 @@ Fill(&x)
 Inc(x)
 ```
 
-A pointer parameter receives an address. A reference parameter receives an lvalue.
+A pointer parameter receives an address. A reference parameter receives an lvalue. See [References](References).
 
 ## String-initialized locals
 

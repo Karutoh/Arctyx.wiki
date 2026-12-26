@@ -76,7 +76,7 @@ Defer Del box
 Defer Mark(1)
 ```
 
-Runs one statement when the current scope ends. Several `Defer` statements in one scope run in reverse order, then class locals are destroyed.
+Runs one statement when the current scope ends. Several `Defer` statements in one scope run in reverse order, then class locals are destroyed. See [Defer](Defer).
 
 ### `Return`
 
@@ -174,7 +174,7 @@ See [Foreign Functions](Foreign-Functions).
 | `Static` | Shared class member, persistent local, or hidden file-scope symbol |
 | `Const` | Immutable binding, `Const T *` pointee, `T * Const` binding, or `Const` method |
 | `Virt` | Virtual instance method, operator, or conversion |
-| `Mv` | Move source; the parameter must be a reference |
+| `Mv` | Move source; the parameter must be a reference. See [References](References) |
 
 See [Visibility, Static, and Const](Visibility-Static-and-Const) and [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
 

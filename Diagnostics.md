@@ -95,9 +95,9 @@ Language errors include the source file and line when that location is known, as
 | `Mv parameters are references. Write 'Mv T &name'.` | A move parameter was written as a pointer or value |
 | `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class |
 | `Cannot copy-assign T; the class defines a move and no copy.` | A named object was copy-assigned from a move-only class |
-| `Reference argument must be an lvalue.` | A reference parameter received a temporary or a cast |
-| `Reference initializer must be an lvalue.` | A reference local was initialized from a temporary |
-| `Reference return needs an lvalue.` | A reference return used a temporary |
+| `Reference argument must be an lvalue.` | A reference parameter received a temporary or a cast. See [References](References) |
+| `Reference initializer must be an lvalue.` | A reference local was initialized from a temporary. See [References](References) |
+| `Reference return needs an lvalue.` | A reference return used a temporary. See [References](References) |
 | `Class 'T' already has a conversion to ...` | Two conversions target the same destination |
 | `Cannot convert 'T' to 'U'.` | A class object was used where `U` is required and no matching conversion exists |
 | `Conversion operators cannot be Static.` | A conversion was marked `Static` |
@@ -123,10 +123,10 @@ Language errors include the source file and line when that location is known, as
 | `Duplicate Case value.` | Two `Case` arms used the same value |
 | `Default does not take a value.` | `Default` was given a value |
 | `Switch already has a Default.` | Two `Default` arms were written |
-| `Defer cannot take that statement.` | `Defer` was applied to control flow |
-| `Defer cannot nest inside another Defer.` | A `Defer` contained another `Defer` |
-| `Defer is only valid inside a function.` | `Defer` appeared at file scope |
-| `Defer needs a statement.` | `Defer` had no following statement |
+| `Defer cannot take that statement.` | `Defer` was applied to control flow. See [Defer](Defer) |
+| `Defer cannot nest inside another Defer.` | A `Defer` contained another `Defer`. See [Defer](Defer) |
+| `Defer is only valid inside a function.` | `Defer` appeared at file scope. See [Defer](Defer) |
+| `Defer needs a statement.` | `Defer` had no following statement. See [Defer](Defer) |
 | `Range-for needs For (Type name : array).` | The range-for header was malformed |
 | `Range-for needs an array.` | The range-for source was not a stack or heap array |
 | `[] assignment needs a pointer or reference return from operator[].` | `obj[i] = v` used an `operator[]` that does not return a pointer or reference |

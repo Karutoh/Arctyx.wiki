@@ -27,7 +27,7 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 ## Source form
 
 - Function, class, struct, and namespace bodies need `{` on the line after the header.
-- A reference argument must be an lvalue. A cast such as `(Char_8 *)raw` is not an lvalue.
+- A reference argument must be an lvalue. A cast such as `(Char_8 *)raw` is not an lvalue. See [References](References).
 
 ## Conversions
 

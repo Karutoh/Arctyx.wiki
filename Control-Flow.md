@@ -101,15 +101,11 @@ Defer Mark(1)
 Defer Del box
 ```
 
-`Defer` records one statement. When the scope ends, deferred statements run in reverse order, then class locals of that scope are destroyed. This happens on ordinary scope exit and on `Return`, `Break`, and `Continue`.
+`Defer` records one statement when execution reaches that line. When the scope ends, deferred statements run in reverse order, then class locals of that scope are destroyed. This happens on ordinary scope exit and on `Return`, `Break`, and `Continue`.
 
 A nested block runs its own `Defer` statements when that block ends.
 
-Rejected forms:
-
-- `Defer` outside a function
-- `Defer` inside another `Defer`
-- `Defer` of `If`, `While`, `For`, `Switch`, `Return`, `Break`, `Continue`, or `Defer`
+See [Defer](Defer) for reverse order, heap cleanup, loop `Continue`, and rejected forms.
 
 ## `Return`
 

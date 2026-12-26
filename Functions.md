@@ -53,7 +53,7 @@ Buf(Mv Buf &src)
 
 Allowed parameter kinds: primitive, pointer, reference, class, `Const` variants, defaulted trailing parameters, and `Mv` references.
 
-A reference argument must be an lvalue. Trailing defaults may be omitted. Required arguments and extra arguments are checked.
+A reference argument must be an lvalue. Trailing defaults may be omitted. Required arguments and extra arguments are checked. See [References](References).
 
 ## Overloads
 
@@ -77,7 +77,7 @@ Return Pair(a, b)
 UInt_64 first = Pair(11, 12)
 ```
 
-A multi-value assignment needs a call on the right. Counts must match. Class returns use a hidden result object. A reference return needs an lvalue.
+A multi-value assignment needs a call on the right. Counts must match. Class returns use a hidden result object. A reference return needs an lvalue. See [References](References).
 
 On x64, up to 9 return values travel in registers. On AArch64, 8. Further values use a hidden buffer. `Extern` returns one value.
 

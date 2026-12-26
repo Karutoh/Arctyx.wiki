@@ -151,7 +151,7 @@ Buf(Mv Buf &src)
 Void =(Mv Buf &src)
 ```
 
-`Mv` marks a move source. In a constructor or assignment declaration, the move parameter must be a reference. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+`Mv` marks a move source. In a constructor or assignment declaration, the move parameter must be a reference. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators) and [References](References).
 
 ## Heap operators
 
