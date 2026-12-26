@@ -1,58 +1,56 @@
-# Arctyx
+# Arctyx manual
 
-Arctyx is a compiled systems language. **ArctyxTools** compiles `.arc` sources and `.arctyx` projects into executables, static `.arclib` libraries, and native shared libraries for x64 and AArch64 on Linux, Windows, and macOS.
+Arctyx is a compiled systems language. You write `.arc` files. **ArctyxTools** compiles them into an executable, a static `.arclib`, or a native shared library for x64 and AArch64 on Linux, Windows, and macOS.
 
-This wiki is the language and toolchain reference. The standard support library is still under development and is omitted here.
+This manual teaches the language by walking through complete programs, then states the rule that program demonstrates. Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive. `Return` is valid. `return` is not.
 
-## Start here
+The standard support library is still under development and is omitted here.
 
-1. [Getting Started](Getting-Started) builds and runs a first program.
-2. [Building](Building) covers source builds and release packages.
-3. [Compiler Usage](Compiler-Usage) lists every command-line flag and project key.
-4. [Language Overview](Language-Overview) is the map of the language.
+## Read in this order
 
-## Toolchain
+If you have never compiled an Arctyx program:
 
-- [Building](Building)
-- [Compiler Usage](Compiler-Usage)
-- [Targets and Source Files](Targets-and-Source-Files) — tagged units and symbol fallback
-- [Includes and Libraries](Includes-and-Libraries) — `#include`, `.arclib`, shared libraries
-- [Linker](Linker) — images, vtables, process start
+1. [First program](First-Program)
+2. [Build the compiler](Build-the-Compiler) if you are not using a release package
+3. [Command line](Command-Line)
+4. [Source form](Source-Form) through [Functions and calls](Functions-and-Calls)
+5. [Objects](Objects), [Inheritance](Inheritance), [Memory and heap](Memory-and-Heap)
 
-## Language
+If you already compile, jump to the chapter that matches the construct you need. [References](References) covers `T &`. [Memory and heap](Memory-and-Heap) covers `New`, `Del`, `DelArr`, and `Defer`.
 
-- [Language Overview](Language-Overview)
-- [Lexical Structure](Lexical-Structure)
-- [Keyword Reference](Keyword-Reference)
-- [Built-in Functions](Built-in-Functions)
-- [Types](Types)
-- [Variables, Pointers, and Arrays](Variables-Pointers-and-Arrays)
-- [References](References)
-- [Operators and Expressions](Operators-and-Expressions)
-- [Control Flow](Control-Flow)
-- [Functions](Functions)
-- [Classes](Classes)
-- [Inheritance and Interfaces](Inheritance-and-Interfaces)
-- [Structs](Structs)
-- [Visibility, Static, and Const](Visibility-Static-and-Const)
-- [Memory and Heap](Memory-and-Heap) — heap units, `New`/`Del`/`DelArr`, and `Defer`
-- [Templates and Aliases](Templates-and-Aliases)
-- [Move, Copy, and Operator Overloads](Move-Copy-and-Operators)
-- [Namespaces and Enums](Namespaces-and-Enums)
-- [Reflection](Reflection)
-- [Foreign Functions](Foreign-Functions)
-- [Runtime and ABI](Runtime-and-ABI)
-- [Diagnostics](Diagnostics)
-- [Current Limits](Current-Limits)
+## What a program looks like
 
-## Compile a program
+```text
+UInt_64 Add(UInt_64 a, UInt_64 b)
+{
+	Return a + b
+}
 
-Flags come before the input. An executable needs a global `Main`. `New`, `Del`, and `DelArr` need a heap unit.
-
-```bash
-./ArctyxTools Main.arc Main
-./ArctyxTools -g -o ./app ./math.arclib ./app.arc
-./ArctyxTools path/to/App.arctyx
+UInt_8 Main()
+{
+	If (Add(2, 3) != 5)
+		Return 1
+	Return 0
+}
 ```
 
-Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive.
+Compile and run:
+
+```bash
+./ArctyxTools Add.arc Add
+./Add
+```
+
+`Main` is the executable entry. The integer it returns is the process exit code. Flags come before the input path.
+
+## Chapters
+
+Get a compiler: [Build the compiler](Build-the-Compiler), [Command line](Command-Line), [Source selection](Source-Selection), [Includes and linking](Includes-and-Linking).
+
+Write a program: [Source form](Source-Form), [Types and literals](Types-and-Literals), [Variables](Variables), [Pointers](Pointers), [Arrays](Arrays), [References](References), [Expressions](Expressions), [Branching and loops](Branching-and-Loops), [Functions and calls](Functions-and-Calls).
+
+Objects and memory: [Objects](Objects), [Inheritance](Inheritance), [Structs](Structs), [Access, static, and const](Access-Static-and-Const), [Memory and heap](Memory-and-Heap), [Moves, copies, and operators](Moves-Copies-and-Operators), [Templates](Templates).
+
+Runtime: [Namespaces and enums](Namespaces-and-Enums), [Runtime type checks](Runtime-Type-Checks), [Foreign calls](Foreign-Calls), [Process and ABI](Process-and-ABI).
+
+Failures: [Compile errors](Compile-Errors), [Machine limits](Machine-Limits).

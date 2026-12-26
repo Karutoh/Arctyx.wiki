@@ -1,4 +1,6 @@
-# Namespaces and Enums
+# Namespaces and enums
+
+Namespaces group declarations under a path. Enums name integer constants.
 
 ## Namespaces
 
@@ -14,7 +16,7 @@ Namespace Math
 UInt_64 n = Math::Add(2, 3)
 ```
 
-Namespaces nest:
+Namespaces nest. The shipped heap units use that form:
 
 ```text
 Namespace ehs
@@ -29,11 +31,11 @@ Namespace ehs
 }
 ```
 
-A namespaced function is stored under its full path, as in `ehs::Heap::OperatorNew`.
+A namespaced function is stored under its full path, as in `ehs::Heap::OperatorNew`. Inside the namespace, the short name works. Outside the namespace, call the full path with `::`.
 
-Inside the namespace, the short name works. Outside the namespace, call the full path with `::`. A dotted namespace call reports `Namespace access uses '::', as in ehs::Console::Write.` A bare call of a namespaced function reports `Function 'Add' requires a namespace, as in Math::Add.`
+A dotted namespace call reports `Namespace access uses '::', as in ehs::Console::Write.` A bare call of a namespaced function reports `Function 'Add' requires a namespace, as in Math::Add.`
 
-`Main` must be declared outside any namespace.
+`Main` has to be declared outside any namespace. [Source selection](Source-Selection) describes tagged namespace units such as `symbol_fallback_ns_unit_X64_Linux.arc`.
 
 ## Enums
 
@@ -48,7 +50,7 @@ Enum Color
 
 The first member is `0` unless it has an initializer. Each later member is one more than the previous value, unless it has its own initializer. `Color::Red` is `0`, `Color::Green` is `5`, `Color::Blue` is `6`.
 
-Members are `UInt_64` constants named `EnumName::Member`. They may be used in `Switch` cases:
+Members are `UInt_64` constants named `EnumName::Member`. `tests/switch.arc` uses them as `Case` values:
 
 ```text
 Switch (c)
@@ -58,7 +60,7 @@ Switch (c)
 	Case Color::Green:
 		Return 2
 	Default:
-		Return 0
+		Return 9
 }
 ```
 

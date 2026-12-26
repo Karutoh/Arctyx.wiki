@@ -1,5 +1,9 @@
 # Structs
 
+A struct groups fields. It is the type to use when the value needs named members and does not need construction, dispatch, or operators.
+
+## Declare and access fields
+
 ```text
 Struct Point
 {
@@ -7,6 +11,17 @@ Struct Point
 	UInt_64 y
 }
 
+Point p
+p.x = 3
+Point *q = &p
+q->y = 4
+```
+
+Nested field access uses `.` or `->`. Fields are public unless marked `Priv` or `Prot`. `Static` and `Const` may appear on struct fields.
+
+The sample program in `Main.arc` also writes a struct with semicolons after fields:
+
+```text
 Struct Test
 {
 	Bool a;
@@ -14,20 +29,11 @@ Struct Test
 }
 ```
 
-A struct groups fields. Nested field access uses `.` or `->`.
+Statements may end at `;`, so that form is accepted.
 
-```text
-Point p
-p.x = 3
-Point *q = &p
-q->y = 4
-```
+## What a struct is not
 
-Fields are public unless marked `Priv` or `Prot`. `Static` and `Const` may appear on struct fields. `Prot` is valid on class or struct members.
-
-`Sizeof(Point)` is the layout size of the fields. A struct has no vptr, so that size does not include the 8-byte class header.
-
-A struct has no constructor, destructor, method, inheritance, `IsA`, or operator overload. A declaration such as `Point p(1, 2)` is not the struct model. Use `Class` when the type needs construction, dispatch, or operators.
+A struct has no vptr. `Sizeof` of a struct is the layout size of the fields. A struct has no constructor, destructor, method, inheritance, `IsA`, or operator overload. Use [Objects](Objects) when the type needs those.
 
 Struct templates use the same `Name<Args>` form as class templates:
 
@@ -41,4 +47,4 @@ Struct Pair<T>
 Pair<UInt_64> n
 ```
 
-See [Templates and Aliases](Templates-and-Aliases).
+See [Templates](Templates).

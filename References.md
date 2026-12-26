@@ -1,18 +1,22 @@
 # References
 
-A reference names an existing object. The spelling is `T &`. Uses of the name read or write the referred object. The binding itself is stored as an 8-byte address. The compiler does not treat a reference as a pointer: a class reference uses `.` for members, as in `src.len`.
+A reference is another name for an existing object. Write `T &`. Using the name reads or writes the referred object. The binding itself is an 8-byte address. A reference is not a pointer: a class reference uses `.` for members, as in `src.len`.
 
-## Reference locals
+## Bind a local
+
+`tests/lang_features.arc` aliases an integer and then writes through the alias:
 
 ```text
 UInt_64 x = 3
 UInt_64 &r = x
 r = 12
+If (x != 12)
+	Return 26
 ```
 
-`r` aliases `x`. After `r = 12`, `x` is `12`.
+After `r = 12`, `x` is `12`. `Sizeof(r)` of that reference local is `8`. In an expression, a primitive reference yields the referred value.
 
-A reference local needs an lvalue initializer:
+The initializer has to be an lvalue. These forms are accepted:
 
 ```text
 UInt_64 &r = x
@@ -24,17 +28,11 @@ UInt_64 &memberSlot = obj.items[i]
 UInt_64 &own = this->value
 ```
 
-`s` bound from `r` aliases the same object as `r`.
-
-Accepted lvalues are a local or global name, a member written with `.` or `->`, an array index, a member index such as `obj.items[i]`, and `this->member`. A temporary, a literal, and a cast are rejected with `Reference initializer must be an lvalue.`
-
-In an expression, a primitive reference yields the referred value. `n = r` copies the referred integer. `Sizeof(r)` of a reference local is 8.
-
-A class reference local aliases the class object. Members use `.`, as in `copy.value`.
+`s` bound from `r` aliases the same object as `r`. A temporary, a literal, or a cast reports `Reference initializer must be an lvalue.`
 
 Assignment through a reference writes the referred object. Increment and decrement of a primitive reference also write the referred object.
 
-## Parameters
+## Pass a reference argument
 
 ```text
 Void Inc(UInt_64 &n)
@@ -46,19 +44,13 @@ UInt_64 x = 3
 Inc(x)
 ```
 
-The call passes the address of an lvalue. A temporary or a cast is rejected with `Reference argument must be an lvalue.` `Mv` is stripped before that lvalue check, so `Buf(Mv a)` may pass a named object.
+The call passes the address of an lvalue. Call `Inc(x)` with the object name. Call a pointer parameter with an address, as in `Fill(&x)`.
 
-```text
-Box copy(Box &src)
-Buf(Mv Buf &src)
-Void =(Mv Buf &src)
-```
+A temporary or a cast reports `Reference argument must be an lvalue.` `Mv` is stripped before that check, so `Buf(Mv a)` may pass a named object.
 
-Copy constructors may take `Class &`. Move constructors and move assignment take `Mv Class &`. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+A reference parameter is distinct from a value parameter and from a pointer parameter. The compiler mangles a reference parameter with a `$R` suffix. `.arclib` format 6 records whether a parameter is a reference.
 
-Call a reference parameter with the object name, as in `Inc(x)`. Call a pointer parameter with an address, as in `Fill(&x)`.
-
-## Returns
+## Return a reference
 
 ```text
 UInt_64 &At(UInt_64 i)
@@ -76,7 +68,7 @@ UInt_64 &[](UInt_64 i)
 
 A reference return needs an lvalue. A temporary reports `Reference return needs an lvalue.`
 
-An `operator[]` that returns a pointer or a reference can be assigned through:
+`operator[]` may return a pointer or a reference, and then assignment through the index is allowed:
 
 ```text
 rb[1] = 44
@@ -89,18 +81,13 @@ If `operator[]` returns neither, assignment reports `[] assignment needs a point
 ```text
 Box copy(Box &src)
 Buf b(Mv Buf &src)
+Void =(Mv Buf &src)
 ```
 
-A class reference parameter uses `.` for members, as in `src.len`. Passing a named class object to `Box &` binds that object by address, and the callee reads and writes the caller's object.
+A copy constructor may take `Class &`. A move constructor and move assignment take `Mv Class &`. A pointer form such as `Mv Buf *src` reports `Mv parameters are references. Write 'Mv Buf &name'.`
 
-Assignment to a class reference uses the class assignment path, including copy, move, and `operator=`.
-
-## Overloads and libraries
-
-A reference parameter is distinct from a value parameter and from a pointer parameter. The compiler mangles a reference parameter with a `$R` suffix.
-
-`.arclib` format version 6 records whether a parameter is a reference. See [Includes and Libraries](Includes-and-Libraries).
+Passing a named class object to `Box &` binds that object by address. The callee reads and writes the caller's object. Assignment to a class reference uses the class assignment path, including copy, move, and `operator=`.
 
 ## ABI
 
-A reference parameter is passed as the address of the referred object. See [Runtime and ABI](Runtime-and-ABI).
+A reference parameter is passed as the address of the referred object. See [Process and ABI](Process-and-ABI). Move syntax is on [Moves, copies, and operators](Moves-Copies-and-Operators).
