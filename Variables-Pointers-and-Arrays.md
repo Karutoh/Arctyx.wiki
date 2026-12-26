@@ -13,7 +13,11 @@ Const UInt_64 k = 7
 Static UInt_64 calls = 0
 ```
 
-A local belongs to the block that declares it. Several locals of the same type may share a declaration. A scalar without an initializer is not implicitly zeroed. A reference local needs an lvalue initializer. See [References](References).
+A local belongs to the block that declares it. Several locals of the same type may share a declaration. A scalar without an initializer keeps whatever bits the storage already holds. A `Const` local needs an initializer. Assignment to a `Const` local reports `Cannot assign to Const 'k'.`
+
+A reference local uses `T &name` and needs an lvalue initializer. See [References](References).
+
+A `Static` local is stored in `.data`, initialized once, and keeps its value across calls.
 
 ## Global variables
 
@@ -46,7 +50,7 @@ Const UInt_64 *frozen = &value
 UInt_64 * Const bound = &value
 ```
 
-`frozen` may be reassigned and cannot store through `*frozen`. `bound` may store through `*bound` and cannot be reassigned.
+`frozen` may be reassigned. A store through `*frozen` reports `Cannot write through Const 'frozen'.` `bound` may store through `*bound`. Reassignment of `bound` reports `Cannot assign to Const 'bound'.`
 
 ```text
 Box local(4)
@@ -67,7 +71,9 @@ Inner items[2]
 items[1].value = 11
 ```
 
-The index may be an expression. Indexing is unchecked. A sized array zero-fills missing elements. Extra initializers are an error. An unsized array needs a brace initializer.
+The index may be an expression. Indexing is unchecked. A sized array zero-fills missing elements. Extra initializers report `Too many initializers for array name.` An unsized array needs a brace initializer, otherwise the compiler reports `Unsized array name needs a brace initializer.`
+
+A stack class array such as `Inner items[2]` default-constructs each element.
 
 ```text
 UInt_8 *heap = New UInt_8[4]
@@ -110,4 +116,4 @@ Char_8 text[] = "x64"
 Return text
 ```
 
-Those arrays live in `.data`, so the returned address remains valid. Returning the address of an ordinary stack local is unsafe.
+Those arrays live in `.data`, so the returned address remains valid. Returning the address of an ordinary stack local is unsafe after the function returns.

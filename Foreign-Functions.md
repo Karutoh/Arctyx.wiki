@@ -2,55 +2,38 @@
 
 ## `Extern`
 
-`Extern` declares a function implemented by a native library. The call uses the platform C ABI.
-
 ```text
-Extern "kernel32.dll" UInt_64 GetStdHandle(UInt_32 nStdHandle)
-Extern "libc.so.6" UInt_64 getpid()
-Extern "/usr/lib/libSystem.B.dylib" Void exit(UInt_32 code)
-Extern UInt_64 helper(UInt_64 n)
+Extern "kernel32.dll" UInt_64 VirtualAlloc(UInt_64 address, UInt_64 size, UInt_32 type, UInt_32 protect)
+Extern "kernel32.dll" UInt_32 VirtualFree(UInt_64 address, UInt_64 size, UInt_32 type)
+Extern "/usr/lib/libSystem.B.dylib" UInt_64 mmap(UInt_64 addr, UInt_64 size, UInt_64 Prot, UInt_64 flags, UInt_64 fd, UInt_64 offset)
+Extern UInt_64 Helper(UInt_64 n)
 ```
 
-The optional string is the library name. On Linux that name is typically a `.so`. On Windows it is a DLL. On macOS it is a dylib.
+`Extern` declares a C ABI function. The optional string is the library that exports it. The function follows the native calling convention of the target.
 
-The header ends with `)`. `Extern` declarations have no Arctyx body. An `Extern` function returns a single value. A multi-value `Extern` is rejected with `Platform ABI function cannot return multiple values`.
+`Extern` returns one value. A multi-value `Extern` reports `Platform ABI function cannot return multiple values: Name`.
 
-`Extern` cannot be marked `Const` after `()`.
-
-Linux executables that contain library `Extern` imports are linked as dynamic ELF images. Windows and macOS executables import the named libraries.
+Windows executables import `kernel32` functions by DLL name. macOS heap units import from `/usr/lib/libSystem.B.dylib`.
 
 ## `Syscall`
 
 ```text
-UInt_64 n = Syscall(1, 1, data, size)
+UInt_64 raw = Syscall(number, a, b, c, d, e, f)
 ```
 
-The first argument is the syscall number. Up to six further arguments are passed, for seven arguments in total. The result is the kernel return value.
+`Syscall` takes the syscall number first, then up to six arguments.
 
-`Syscall` is accepted for `--target linux` and `--target macos`. Darwin does not provide a stable syscall ABI, so macOS programs should import `/usr/lib/libSystem.B.dylib` with `Extern`. Windows rejects `Syscall` with `Syscall is only available for --target linux or macos.`
+| Target | Availability |
+| --- | --- |
+| Linux x64 | syscall number in `rax`, arguments in `rdi`, `rsi`, `rdx`, `r10`, `r8`, `r9` |
+| Linux AArch64 | syscall number in `x8` |
+| macOS | accepted by the compiler |
+| Windows | rejected |
 
-Linux x64 and Linux AArch64 use different syscall numbers. On x64 Linux the number and arguments go in the Linux syscall registers. On AArch64 Linux the number goes in `x8`.
+`Syscall is only available for --target linux or macos.`
 
-## `FnAddr`
+Darwin does not provide a stable syscall ABI. macOS programs should use `Extern` with `/usr/lib/libSystem.B.dylib`. The shipped Linux heap units use `Syscall`. The shipped macOS heap units use `mmap` through `Extern`.
 
-```text
-UInt_64 p = FnAddr(Add)
-UInt_64 (*typed)(UInt_64 n) = FnAddr(Twice)
-p(4)
-typed(5)
-```
+## Function and data addresses
 
-`FnAddr(FunctionName)` yields the absolute address of an Arctyx function. The address may be stored in an integer local or a typed function pointer and called. A typed function-pointer initializer must be `FnAddr(Func)`. An unknown name fails with `Unknown function in FnAddr.`
-
-A function whose address is taken is compiled with the platform ABI, so it returns one value.
-
-## `DataAddr`
-
-```text
-UInt_64 p = DataAddr(counter)
-counterAddr = DataAddr(counter)
-```
-
-`DataAddr(global)` yields the absolute address of a `.data` variable. The compiled form is an assignment into a local.
-
-See [Runtime and ABI](Runtime-and-ABI) for argument registers and calling conventions.
+`FnAddr(Func)` and `DataAddr(global)` produce absolute addresses that foreign code can receive as integers. See [Built-in Functions](Built-in-Functions).

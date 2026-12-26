@@ -1,33 +1,13 @@
 # Inheritance and Interfaces
 
-## Inherit a class
+## Class inheritance
 
 ```text
 Class Animal
 {
 	UInt_64 tag
 
-	Animal()
-	{
-		this->tag = 7
-	}
-
-	Animal(UInt_64 v)
-	{
-		this->tag = v
-	}
-
 	Virt UInt_64 Eat()
-	{
-		Return 1
-	}
-
-	Virt UInt_64 Eat(UInt_64 n)
-	{
-		Return n + 10
-	}
-
-	UInt_64 Name()
 	{
 		Return 1
 	}
@@ -35,89 +15,69 @@ Class Animal
 
 Class Dog : Animal
 {
-	UInt_64 loyal
-
-	Dog()
-	{
-		this->loyal = 3
-	}
-
-	Dog(UInt_64 v)
-	{
-		Animal(v)
-		this->loyal = 4
-	}
-
 	UInt_64 Eat()
 	{
 		Return 9
 	}
-
-	UInt_64 Eat(UInt_64 a, UInt_64 b)
-	{
-		Return a + b
-	}
-
-	UInt_64 Name()
-	{
-		Return 2
-	}
-
-	UInt_64 BaseEat()
-	{
-		Return Animal::Eat()
-	}
 }
 ```
 
-The derived class inherits parent fields and methods. Parent layout, including the vptr, comes first. Derived fields follow.
+A derived class inherits the parent's fields and methods. A parent field is accessed as `this->tag` or `d.tag`.
 
-```text
-Dog d
-Animal *a = &d
-Animal *heap = New Dog()
-```
-
-The object keeps the derived vptr after an upcast. `IsA(a, Animal)` and `IsA(a, Dog)` are both `True`.
-
-## One class parent
+A class may inherit one class. Extra parents must be interfaces:
 
 ```text
 Class Dog : Animal, Named, Tagged
 ```
 
-A class may inherit one class and any number of interfaces. A second class parent is rejected. The first name in the parent list is stored as the class parent. Later names must be interfaces.
+`Class Hybrid : Animal, Vehicle` is rejected with `Class 'Hybrid' can inherit one class; extra parents must be interfaces.`
 
-## Overload versus override
+The class parent, when present, is written first.
 
-| Derived method | Result |
-| --- | --- |
-| New parameter list | New overload. The base method remains callable |
-| Same name and same parameters, base is `Virt` | Override. Calls through a base pointer dispatch to the derived method |
-| Same name and same parameters, base is not `Virt` | Hides the base method for the derived static type. A base pointer still calls the base method |
+## Overrides
 
-```text
-a->Eat()    // Dog.Eat if Eat is Virt
-a->Name()   // Animal.Name if Name is not Virt
-d.Eat(2, 3) // Dog overload
-d.Eat(2)    // inherited Animal.Eat(UInt_64), unless Dog overrides that signature
-Animal::Eat()
-```
-
-## `Virt`
-
-`Virt` marks an instance method, operator, or conversion for dynamic dispatch.
+A derived method overrides an inherited `Virt` method when the name and parameter list match. A different parameter list is a new overload.
 
 ```text
 Virt UInt_64 Eat()
-Virt UInt_64 +(Num *o)
-Virt UInt_64()
+Virt UInt_64 Eat(UInt_64 n)
+```
+
+`Dog` may override `Eat()` and leave `Eat(UInt_64)` inherited. `Dog.Eat(2)` then calls the inherited virtual method.
+
+A derived method that is marked `Virt` cannot override a non-virtual inherited method. The compiler reports `Method 'Name' cannot be Virt because the inherited method is not Virt.`
+
+A non-virtual derived method with the same signature hides the base method for a derived receiver. A base pointer still calls the base method.
+
+## Virtual dispatch
+
+```text
+Animal *jake = New Dog()
+jake->Eat()
+Del jake
+```
+
+When `Eat` is `Virt`, `jake->Eat()` calls `Dog.Eat()`. When `Name` is not `Virt`, `jake->Name()` calls `Animal.Name()`.
+
+`Del jake` runs the derived destructor through vtable slot 1.
+
+A derived method can call the base implementation:
+
+```text
+Return Animal::Eat()
+```
+
+An instance call such as `Eat()` inside `Dog` uses the same virtual dispatch as `this->Eat()`.
+
+## Pure virtual methods
+
+```text
 Virt UInt_64 Eat() = Null
 ```
 
-`= Null` makes the method pure. A class with a remaining pure method is abstract and cannot be constructed. Calling an unimplemented pure method is an error.
+`= Null` declares a method with no body. A class with an unimplemented pure virtual method is abstract and cannot be constructed. Calling an undefined pure method reports `Cannot call undefined Virt method 'Name'.`
 
-A derived method may be `Virt` only if there is no inherited method of that signature, or the inherited method is also `Virt`.
+A derived class implements the method by declaring the same signature with a body.
 
 ## Interfaces
 
@@ -125,11 +85,6 @@ A derived method may be `Virt` only if there is no inherited method of that sign
 Interface Named
 {
 	Virt UInt_64 Id() = Null
-}
-
-Interface Tagged
-{
-	Virt UInt_64 Tag() = Null
 }
 
 Class Dog : Named, Tagged
@@ -144,17 +99,35 @@ Class Dog : Named, Tagged
 		Return 3
 	}
 }
+```
 
+An interface cannot be constructed. `New Named()` reports `Interface 'Named' cannot be constructed.`
+
+A class that implements an interface may be used through an interface pointer:
+
+```text
+Dog d
 Named *p = &d
 p->Id()
 ```
 
-An interface cannot be constructed. A concrete class that inherits an interface implements those methods.
+## Parent constructors
 
-## Construction and destruction
+```text
+Dog(UInt_64 v)
+{
+	Animal(v)
+	this->loyal = 4
+}
+```
 
-Derived construction runs the parent constructor first. Destruction runs the derived destructor, then fields, then the parent destructor. `Del` through a base pointer uses the derived vtable destructor.
+See [Classes](Classes).
 
-## Conversions and operators
+## `IsA`
 
-A derived class inherits parent conversions. `Virt` operators and conversions dispatch through the object vtable. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+```text
+Bool isAnimal = IsA(animal, Animal)
+Bool isDog = IsA(animal, Dog)
+```
+
+`IsA` is true for the runtime class and for every class or interface it inherits. See [Reflection](Reflection).

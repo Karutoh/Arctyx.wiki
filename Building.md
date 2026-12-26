@@ -1,17 +1,13 @@
 # Building
 
-ArctyxTools is a CMake project. The compiler, architecture plugins, and language plugin are built together.
-
 ## Requirements
 
 - CMake 3.18.4 or newer
 - A C++20 compiler
 
-Linux and macOS builds use the system C++ compiler. Windows builds use MSVC.
+Linux and macOS use the system C++ compiler. Windows uses MSVC. The EHS sources used by the compiler live in `third_party/ehs`.
 
-The EHS sources used by the compiler live in `third_party/ehs`.
-
-## Configure and build
+## Source build
 
 From the repository root:
 
@@ -20,13 +16,11 @@ cmake -S . -B build
 cmake --build build
 ```
 
-On Windows, configure and build from a Visual Studio x64 developer shell, or from CLion with the Visual Studio toolchain. A Visual Studio generator is multi-config, so pass `--config Release` or `--config Debug` to `cmake --build`.
+On Windows, configure and build from a Visual Studio x64 developer shell, or from CLion with the Visual Studio toolchain.
 
-A project build copies the `Heap_*.arc` units into the build directory.
+Single-config generators write `ArctyxTools` into the build root. Multi-config generators, such as Visual Studio, write it into `build/Release` or `build/Debug`. CLion Ninja builds write into the CLion build directory.
 
-## Build outputs
-
-Single-config Linux and macOS builds write the tool into the build root:
+Linux outputs include:
 
 ```text
 build/ArctyxTools
@@ -34,23 +28,17 @@ build/libArctyx.so
 build/plugins/architectures/libx64Arch.so
 build/plugins/architectures/libaarch64Arch.so
 build/plugins/languages/libArctyxLang.so
-build/Heap_*.arc
 ```
 
-Windows MSVC builds with a Visual Studio generator place the executable, compiler library, and plugins under `build/Release` or `build/Debug`. CLion Ninja builds write those files into the CLion build directory, with plugins in `<build>/plugins`. Heap units are copied into the CMake binary directory. macOS uses `libArctyx.dylib` and `.dylib` plugins. Windows uses `ArctyxTools.exe`, `Arctyx.dll`, and `.dll` plugins.
+Windows uses `ArctyxTools.exe`, `Arctyx.dll`, and `.dll` plugins. macOS uses `libArctyx.dylib` and `.dylib` plugins.
 
-Plugins must sit next to `ArctyxTools`:
+A project build copies the `Heap_*.arc` units into the build directory. The compiler looks for those units next to `ArctyxTools`, then in the parent folder when the tool sits in `build`.
 
-```text
-<ArctyxTools-dir>/plugins/architectures/
-<ArctyxTools-dir>/plugins/languages/
-```
+Plugins load from the directory that contains `ArctyxTools`. Linux and macOS builds look for the compiler library next to that executable.
 
-ArctyxTools loads plugins from the directory that contains the executable. Linux and macOS builds load `libArctyx` from that same directory.
+## Release packages
 
-## Releases
-
-Push a `v*` tag to build packages on GitHub and attach them to the matching GitHub Release:
+[GitHub Releases](https://github.com/Karutoh/Arctyx/releases) contain:
 
 - `arctyx-linux-x64.tar.gz`
 - `arctyx-linux-aarch64.tar.gz`
@@ -58,9 +46,15 @@ Push a `v*` tag to build packages on GitHub and attach them to the matching GitH
 - `arctyx-macos-arm64.tar.gz`
 - `arctyx-macos-x64.tar.gz`
 
-Each package contains `ArctyxTools`, the compiler library, plugins, and the heap units. Windows packages also include `vcruntime140.dll`, `vcruntime140_1.dll`, and `msvcp140.dll`. Current packages are listed on the [GitHub Releases](https://github.com/Karutoh/Arctyx/releases) page.
+Each archive includes `ArctyxTools`, the compiler library, plugins, and the heap units. Windows packages also include the MSVC runtime DLLs those binaries need.
 
-Pushes and pull requests to `main` build and smoke-test the same packages.
+Extract the archive and run the tool from that directory:
+
+```bash
+./ArctyxTools path/to/Main.arc Main
+```
+
+A tag named `v*` publishes the packages. Pushes and pull requests to `main` build the same packages.
 
 To assemble the same layout as a release package:
 
@@ -68,15 +62,15 @@ To assemble the same layout as a release package:
 bash scripts/package-release.sh build dist/arctyx .
 ```
 
-On a Visual Studio Windows build, pass `build/Release` as the build directory.
+## Tests
 
-## Plugins
+`tests/` contains language programs. Compile them from the repository root so relative paths resolve:
 
-| Plugin | Role |
-| --- | --- |
-| `libArctyx` / `Arctyx.dll` | Compiler core, language support, linker |
-| `x64Arch` | x64 architecture |
-| `aarch64Arch` | AArch64 architecture |
-| `ArctyxLang` | Arctyx language front end and code generation |
+```bash
+./build/ArctyxTools tests/destructors.arc destructors
+./destructors
+./build/ArctyxTools tests/lang_features.arc lang_features
+./lang_features
+```
 
-If no architecture plugin loads, `--arch` fails and the tool prints the loaded names.
+`tests/alias_bad_prim.arc`, `tests/alias_bad_local.arc`, `tests/alias_bad_file.arc`, `tests/move_copy_error.arc`, and `tests/extra_class_parent.arc` are rejected at compile time.

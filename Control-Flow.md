@@ -22,6 +22,8 @@ If (n == 0)
 
 The condition is parenthesized. The body may be a block or one following statement. `Elif` and `Else` attach to the preceding `If` or `Elif`.
 
+Zero is false. Any other value is true.
+
 ## `While`
 
 ```text
@@ -58,7 +60,7 @@ For (Inner it : items)
 	itemSum = itemSum + it.value
 ```
 
-The source must be a stack array or a heap array created with `New`. A primitive element is copied. A class element is a pointer-like binding.
+The source must be a stack array or a heap array created with `New`. A primitive element is copied. A class element is a pointer-like binding, so `it.value` reads the array element.
 
 ## `Switch`, `Case`, `Default`
 
@@ -90,9 +92,31 @@ Rules:
 - `Break` inside a `Switch` leaves that `Switch`
 - `Continue` still targets the enclosing loop
 
+```text
+UInt_8 Fall(UInt_64 n)
+{
+	UInt_64 hits = 0
+	Switch (n)
+	{
+		Case 1:
+			hits = hits + 1
+		Case 2:
+			hits = hits + 10
+			Break
+		Default:
+			hits = 7
+	}
+	Return hits
+}
+```
+
+`Fall(1)` is `11`. `Fall(2)` is `10`. `Fall(8)` is `7`.
+
 ## `Break` and `Continue`
 
 `Break` leaves the nearest `While`, `For`, or `Switch`. `Continue` skips to the next loop iteration. `Continue` outside a loop is an error. `Break` outside a loop or `Switch` is an error.
+
+`Break` and `Continue` run `Defer` statements recorded in the current loop or `Switch`, then destroy class locals of that scope. See [Memory and Heap](Memory-and-Heap#defer).
 
 ## `Defer`
 

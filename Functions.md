@@ -35,9 +35,25 @@ Priv UInt_64 Hidden()
 }
 ```
 
-The header ends with `)`. The body brace is on the next line. A function may be called before its definition in the same unit.
+The header ends with `)`. The body is a braced block. A function may be called before its definition in the same unit.
 
-A namespaced function is called with `::`. Inside the namespace, the short name works. Outside the namespace, the short name is rejected.
+A namespaced function is called with `::`. Inside the namespace, the short name works. Outside the namespace, the short name is rejected with `Function 'Name' requires a namespace, as in Ns::Name.`
+
+## Entry
+
+```text
+UInt_8 Main()
+{
+	Return 0
+}
+
+UInt_8 Main(Const Char_8 *args)
+{
+	Return 0
+}
+```
+
+An executable needs `Main` declared outside any namespace. Tests and the README commonly declare `Main(Const Char_8 *args)`. The Linux and macOS start stubs pass a zero first argument to `Main`. The integer `Main` returns is the process exit code.
 
 ## Parameters
 
@@ -51,9 +67,11 @@ UInt_64 Write(UInt_64 * Const p)
 Buf(Mv Buf &src)
 ```
 
-Allowed parameter kinds: primitive, pointer, reference, class, `Const` variants, defaulted trailing parameters, and `Mv` references.
+Allowed parameter kinds: primitive, pointer, reference, class, `Const` variants, defaulted parameters, and `Mv` references.
 
-A reference argument must be an lvalue. Trailing defaults may be omitted. Required arguments and extra arguments are checked. See [References](References).
+A reference argument must be an lvalue. Trailing omitted arguments use their defaults. A missing required argument or an extra argument fails overload matching. See [References](References).
+
+A `Const T *` argument cannot be passed to a mutable `T *` parameter. The compiler reports `Cannot pass Const pointer to mutable 'Name'.`
 
 ## Overloads
 
@@ -62,9 +80,9 @@ UInt_64 Add(UInt_64 a, UInt_64 b)
 UInt_64 Add(UInt_64 a)
 ```
 
-Same name, different parameter lists. The call selects the match. Same name and same parameters is an error. The compiler mangles the symbol with the parameter types.
+Same name, different parameter lists. The call selects the match. Same name and same parameters is an error. The compiler mangles the symbol with the parameter types. A pointer parameter is mangled with `$P`. A reference parameter is mangled with `$R`.
 
-A derived method with a new parameter list is a new overload. An override needs the same name and the same parameters.
+A derived method with a new parameter list is a new overload. An override of a `Virt` method needs the same name and the same parameters. See [Inheritance and Interfaces](Inheritance-and-Interfaces).
 
 ## Returns
 
@@ -77,7 +95,7 @@ Return Pair(a, b)
 UInt_64 first = Pair(11, 12)
 ```
 
-A multi-value assignment needs a call on the right. Counts must match. Class returns use a hidden result object. A reference return needs an lvalue. See [References](References).
+A multi-value assignment needs a call on the right. Counts must match. Class returns use a hidden result object. A reference return needs an lvalue.
 
 On x64, up to 9 return values travel in registers. On AArch64, 8. Further values use a hidden buffer. `Extern` returns one value.
 
@@ -94,6 +112,8 @@ fp(4)
 ```
 
 Nested calls are allowed. Arguments are evaluated and spilled.
+
+An instance method needs an object. A static method is called as `Box::Count()`. A dotted static call is rejected.
 
 ## Static locals
 
@@ -114,4 +134,4 @@ See [Built-in Functions](Built-in-Functions).
 
 ## Recursion
 
-A function may call itself. There is no special recursion syntax.
+A function may call itself.

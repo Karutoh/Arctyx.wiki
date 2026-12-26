@@ -13,7 +13,7 @@ For (UInt_64 i = 0; i < 10; ++i)
 }
 ```
 
-Function, method, class, interface, struct, enum, and namespace bodies open with `{` on the line after the header.
+Function, method, class, interface, struct, enum, and namespace bodies are braced blocks. The usual form puts `{` on the line after the header.
 
 ## Comments
 
@@ -33,9 +33,17 @@ These spellings are reserved and case-sensitive:
 - Every primitive on [Types](Types)
 - `True`, `False`, `Null`, `this`
 
-A name that matches one of those spellings only by letter case is rejected.
+A name that matches one of those spellings only by letter case is rejected:
+
+```text
+'return' is not valid; the keyword is 'Return'.
+'uint_64' is not valid; the primitive is 'UInt_64'.
+'true' is not valid; use 'True'.
+```
 
 `Alias` is a keyword only as the first token of a line.
+
+`Pub` is not a keyword. Writing `Pub` reports `Pub is not a keyword. Declarations are public unless marked Priv or Prot.`
 
 ## Numbers
 
@@ -46,7 +54,7 @@ A name that matches one of those spellings only by letter case is rejected.
 | Binary integer | `0b1010`, `0B1010` |
 | Float | `1.5`, `4.0` |
 
-A leading `-` is unary negation, so `-1.5` is negation of `1.5`.
+`0x10` is `16`. `0b1010` is `10`. A leading `-` is unary negation, so `-1.5` is negation of `1.5`.
 
 ## Characters
 
@@ -60,7 +68,7 @@ A leading `-` is unary negation, so `-1.5` is negation of `1.5`.
 '\''
 ```
 
-A character literal is an integer value. A literal longer than one character is an error.
+A character literal is an integer value. `'A'` is `65`. A literal longer than one character reports `Characters cannot extend to more than one.` An unterminated literal reports `Unterminated character literal.`
 
 ## Strings
 
@@ -74,12 +82,14 @@ A string literal has type `Char_8 *`. Escapes: `\n`, `\t`, `\r`, `\0`, `\\`, `\"
 
 String literals used as values are stored in `.data`. A `Char_8` array initialized from a string copies those bytes, including a trailing NUL.
 
+`==` on two `Char_8 *` values compares addresses.
+
 ## Punctuation
 
 | Token | Use |
 | --- | --- |
 | `::` | Namespace, enum, static method, base method |
-| `&` | Address-of, and the reference type `T &` |
+| `&` | Address-of, bitwise and, and the reference type `T &` |
 | `.` | Member of an object or indexed class element |
 | `->` | Member of a pointer |
 | `[]` | Indexing |

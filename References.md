@@ -1,6 +1,6 @@
 # References
 
-A reference names an existing object. The spelling is `T &`. Uses of the name read or write the referred object. The binding itself is stored as an 8-byte address.
+A reference names an existing object. The spelling is `T &`. Uses of the name read or write the referred object. The binding itself is stored as an 8-byte address. The compiler does not treat a reference as a pointer: a class reference uses `.` for members, as in `src.len`.
 
 ## Reference locals
 
@@ -26,9 +26,11 @@ UInt_64 &own = this->value
 
 `s` bound from `r` aliases the same object as `r`.
 
-Accepted lvalues are a local or global name, a member written with `.` or `->`, an array index, a member index such as `obj.items[i]`, and `this->member`. A temporary, a literal, and a cast are rejected. The compiler reports `Reference initializer must be an lvalue.`
+Accepted lvalues are a local or global name, a member written with `.` or `->`, an array index, a member index such as `obj.items[i]`, and `this->member`. A temporary, a literal, and a cast are rejected with `Reference initializer must be an lvalue.`
 
-In an expression, a primitive reference yields the referred value. `Sizeof(r)` of a reference local is 8. See [Built-in Functions](Built-in-Functions).
+In an expression, a primitive reference yields the referred value. `n = r` copies the referred integer. `Sizeof(r)` of a reference local is 8.
+
+A class reference local aliases the class object. Members use `.`, as in `copy.value`.
 
 Assignment through a reference writes the referred object. Increment and decrement of a primitive reference also write the referred object.
 
@@ -48,7 +50,7 @@ The call passes the address of an lvalue. A temporary or a cast is rejected with
 
 ```text
 Box copy(Box &src)
-Box(Mv Buf &src)
+Buf(Mv Buf &src)
 Void =(Mv Buf &src)
 ```
 
@@ -72,7 +74,7 @@ UInt_64 &[](UInt_64 i)
 }
 ```
 
-A reference return needs an lvalue. The compiler reports `Reference return needs an lvalue.` when the returned expression is a temporary.
+A reference return needs an lvalue. A temporary reports `Reference return needs an lvalue.`
 
 An `operator[]` that returns a pointer or a reference can be assigned through:
 

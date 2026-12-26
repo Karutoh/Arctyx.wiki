@@ -1,14 +1,14 @@
 # Language Overview
 
-This page is the map of the language. Each construct has a dedicated page.
+This page is the map of Arctyx. Each construct has a dedicated page with syntax, rules, and examples.
 
-## Program shape
+## Program
 
-A program is a set of declarations: functions, classes, interfaces, structs, enums, namespaces, globals, and `#include` lines. Bodies open with `{` on the line after the header. Statements end at a newline or `;`.
+A program is a set of declarations: functions, classes, interfaces, structs, enums, namespaces, globals, and `#include` lines. A function or type body is a braced block. Statements end at a newline or `;`.
 
-An executable starts at global `Main`. `Main` may take no parameters or `Const Char_8 *args`.
+An executable starts at a global `Main`. `Main` returns an integer exit code and may take no parameters or `Const Char_8 *args`. On Linux and macOS the start stub passes a zero first argument.
 
-Declarations are public by default. `Priv` and `Prot` restrict access.
+Declarations are public by default. `Priv` and `Prot` restrict access. `Pub` is rejected.
 
 ## Names and literals
 
@@ -26,6 +26,8 @@ See [Types](Types).
 
 Primitives, pointers, [references](References), arrays, classes, interfaces, structs, enums, template instantiations, and function pointers.
 
+`Const T *` freezes the pointee. `T * Const` freezes the pointer binding.
+
 ## Built-in functions
 
 See [Built-in Functions](Built-in-Functions).
@@ -41,14 +43,14 @@ See [Built-in Functions](Built-in-Functions).
 | `TypeOf` | Runtime type id |
 | `FnAddr` | Function address |
 | `DataAddr` | Global address |
-| `Syscall` | Kernel call on Linux |
+| `Syscall` | Kernel call |
 | `Mv` | Move source |
 
 ## Keywords
 
-See [Keyword Reference](Keyword-Reference) for every keyword and its syntax.
+See [Keyword Reference](Keyword-Reference).
 
-Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, [`Defer`](Memory-and-Heap#defer), `Return`.
+Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, `Return`. `Defer` is documented on [Memory and Heap](Memory-and-Heap#defer).
 
 Declarations: `Class`, `Interface`, `Struct`, `Enum`, `Namespace`, `Alias`, `Extern`, `Const`, `Static`, `Priv`, `Prot`, `Virt`.
 
@@ -56,7 +58,7 @@ Declarations: `Class`, `Interface`, `Struct`, `Enum`, `Namespace`, `Alias`, `Ext
 
 See [Classes](Classes), [Inheritance and Interfaces](Inheritance-and-Interfaces), and [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
 
-Classes have constructors, destructors, methods, operators, conversions, inheritance, and virtual dispatch. A class may inherit one class and any number of interfaces.
+Classes have constructors, destructors, methods, operators, conversions, inheritance, and virtual dispatch. A class may inherit one class and any number of interfaces. `Dog.Eat()` and `Animal *jake = New Dog(); jake->Eat()` call the derived override when `Eat` is `Virt`.
 
 ## Qualification
 
@@ -69,8 +71,8 @@ Classes have constructors, destructors, methods, operators, conversions, inherit
 
 ## Interop
 
-See [Foreign Functions](Foreign-Functions). `Extern` calls a C ABI function. `Syscall` is a Linux kernel call. `FnAddr` and `DataAddr` produce absolute addresses.
+See [Foreign Functions](Foreign-Functions). `Extern` calls a C ABI function. `Syscall` issues a kernel call. `FnAddr` and `DataAddr` produce absolute addresses.
 
 ## Machine behavior
 
-Signed overflow wraps. Indexing, shifts, and null dereference are unchecked. See [Current Limits](Current-Limits).
+Signed and unsigned overflow wrap. Indexing, shifts, and null dereference are unchecked. See [Current Limits](Current-Limits).

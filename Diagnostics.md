@@ -2,115 +2,135 @@
 
 Language errors include the source file and line when that location is known, as in `Main.arc:12: Cannot assign to Const 'n'.` A failed compile returns a non-zero process status when the tool can detect the failure.
 
-## Command line
+Command-line errors are listed on [Compiler Usage](Compiler-Usage). Linker errors are listed on [Linker](Linker).
+
+## Source form and names
 
 | Message | Cause |
 | --- | --- |
-| `Missing name after --arch (e.g. x64, aarch64).` | `--arch` was given with no name |
-| `Unknown --arch "...". Loaded architectures:` | The architecture plugin is missing or the name is unknown |
-| `Missing OS after --target (linux\|windows\|macos).` | `--target` was given with no OS |
-| `Unknown --target; use linux, windows, or macos.` | The OS name is not recognized |
-| `Missing path after --heap.` | `--heap` was given with no path |
-| `Missing path after --link.` | `--link` was given with no path |
-| `Missing path after --entry.` | `--entry` was given with no path |
-| `Missing path after -o.` | `-o` or `--output` was given with no path |
-| `Missing input after -o.` | `-o` was given with no source or project file |
-| `Expected a library before the source: ...` | A non-library path appeared before the source when `-o` was used |
-| `Missing source after library inputs.` | Only library paths were given |
-| `Unexpected argument: ...` | An extra path or a flag appeared after the input |
-| `Project file not found: ...` | The `.arctyx` path does not exist |
-| `Could not read project file: ...` | The `.arctyx` file could not be opened |
-| `Project file is missing entry=: ...` | The project file has no `entry` key |
-| `Unknown project target "..."; use linux, windows, or macos.` | `target=` is not a recognized OS |
-| `Unknown project kind "..."; use executable, library, or shared.` | `kind=` is not a recognized output kind |
+| `Unterminated string literal.` | A string omitted the closing quote |
+| `Unterminated character literal.` | A character omitted the closing quote |
+| `Characters cannot extend to more than one.` | A character literal held more than one character |
+| `'name' is not valid; the keyword is 'Keyword'.` | A reserved keyword was written in the wrong case |
+| `'name' is not valid; the primitive is 'Type'.` | A primitive name was written in the wrong case |
+| `'name' is not valid; use 'True'.` | `True`, `False`, `Null`, or `this` was written in the wrong case |
+| `Pub is not a keyword. Declarations are public unless marked Priv or Prot.` | `Pub` was written |
+| `#library was removed; pass the library on the command line or list library= in the project file.` | A `#library` directive was used |
+| `Invalid #include.` | The include path was not quoted |
+| `Unterminated #include path.` | The include path omitted the closing quote |
+| `Could not open include "...".` | The included file was missing |
+| `Include processing failed.` | Include expansion failed |
 
-## Source selection, includes, and heap
+## Declarations and types
 
 | Message | Cause |
 | --- | --- |
-| `Could not open source "..." for --arch ... --target ...` | No tagged or base file exists |
-| `Source "..." is for x64 but --arch is aarch64.` | A tagged request does not match `--arch` |
-| `Source "..." is for windows but --target is linux.` | A tagged request does not match `--target` |
-| `OS-specific unit "..." is for ... but --target is ...` | A path OS segment does not match `--target` |
-| `Could not open include "..."` | The `#include` path does not resolve |
-| `Could not open library "..."` | The linked library path does not resolve |
-| `#library was removed; pass the library on the command line or list library= in the project file.` | Source still contains `#library` |
-| `Could not read shared library "..."` | The shared library has no readable Arctyx metadata |
-| `Could not open heap unit "..."` | The heap unit cannot be loaded |
-| `Heap OperatorNew not found.` | The heap unit does not define `OperatorNew` |
-| `Heap OperatorDelete not found.` | `Del` cannot find `OperatorDelete` |
-| `Heap OperatorDeleteArray not found.` | `DelArr` cannot find `OperatorDeleteArray` |
-| `Library link failed.` | A linked library could not be loaded |
-| `Include processing failed.` | An include or tagged-base fallback failed |
-
-## Names and modifiers
-
-| Message | Cause |
-| --- | --- |
-| `Pub is not a keyword. Declarations are public unless marked Priv or Prot.` | A declaration used `Pub` |
-| `'name' is not valid; the keyword is '...'` | An identifier matched a keyword only by letter case |
-| `'name' is not valid; the primitive is '...'` | A name matched a primitive only by letter case |
-| `'name' is not valid; use 'True'.` | `true`, `false`, `null`, or `This` was written |
+| `Unknown type 'T'.` | A type name does not resolve |
+| `Duplicate Priv modifier.` / `Duplicate Prot modifier.` / `Duplicate Static modifier.` / `Duplicate Const modifier.` / `Duplicate Virt modifier.` | The same modifier was written twice |
 | `A declaration cannot be both Priv and Prot.` | Both visibility modifiers were written |
-| `Duplicate Priv modifier.` and the other `Duplicate ... modifier.` messages | The same modifier was written twice |
-| `Prot is only valid on class or struct members.` | `Prot` appeared at file or namespace scope |
-| `'name' is Priv.` / `'name' is Prot.` | Access check failed |
-| `Virt is only valid on instance methods.` | `Virt` was written on a free function, `Static` method, constructor, or destructor |
-| `= Null is only valid on a Virt method.` | A non-virtual method used `= Null` |
+| `Prot is only valid on class or struct members.` | `Prot` was used outside a class or struct |
+| `Virt is only valid on instance methods.` | `Virt` was used on a non-method or a static method |
+| `Only instance methods can be marked Const.` | A constructor, destructor, static method, or `Extern` was marked `Const` |
+| `Const 'name' needs an initializer.` | A `Const` local or pointer binding had no initializer |
+| `Const 'name' needs a literal initializer.` | A file-scope `Const` had no literal initializer |
+| `Const pointer needs a name after '*'.` | `T * Const` omitted the name |
+| `Function Name is already defined with the same parameters.` | A duplicate signature was declared |
+| `Declaration parsing failed.` | A declaration could not be parsed |
 
-## Const and pointers
-
-| Message | Cause |
-| --- | --- |
-| `Cannot assign to Const 'name'.` | A const binding was written |
-| `Cannot write through Const 'name'.` | A store used a `Const T *` pointer |
-| `Cannot pass Const pointer to mutable 'Name'.` | A `Const` pointer was passed to a mutable pointer parameter |
-| `Cannot call 'Method' on Const 'name'.` | A `Const` object called a method that is not `Const` |
-| `Const 'name' needs an initializer.` | A const local was declared without a value |
-| `Const 'name' needs a literal initializer.` | A const global was not given a literal |
-| `Constructors cannot be Const.` / `Destructors cannot be Const.` | A constructor or destructor was marked `Const` |
-| `Only instance methods can be marked Const.` | `Const` after `()` was written on a free function, `Static` method, or `Extern` |
-| `Const pointer needs a name after '*'.` | `T * Const` was incomplete |
-
-## Calls, classes, and moves
+## Visibility and Const
 
 | Message | Cause |
 | --- | --- |
-| `Function Name is already defined with the same parameters.` | Two functions or methods share a name and a parameter list |
-| `No matching overload for 'Name'.` | The call arguments match no overload |
-| `Static method 'Method' is called as Class::Method().` | A static method used `.` or `->` |
-| `Function 'Name' requires a namespace, as in Ns::Name.` | A namespaced function was called by the short name from outside that namespace |
-| `Namespace access uses '::', as in ehs::Console::Write.` | A namespace member used `.` |
+| `'Name' is Priv.` | A private symbol was used from outside its owner |
+| `'Name' is Prot.` | A protected symbol was used from outside the class and its derived classes |
+| `Cannot assign to Const 'name'.` | A `Const` binding was assigned |
+| `Cannot write through Const 'name'.` | A store went through `Const T *` |
+| `Cannot call 'Method' on Const 'object'.` | A non-const method was called on a `Const` object |
+| `Cannot pass Const pointer to mutable 'Name'.` | A `Const T *` was passed to a `T *` parameter |
+
+## Functions and calls
+
+| Message | Cause |
+| --- | --- |
+| `Unknown function 'Name'.` | The call name does not resolve |
+| `Function 'Name' requires a namespace, as in Ns::Name.` | A namespaced function was called by its short name |
+| `Namespace access uses '::', as in ehs::Console::Write.` | A namespace member was accessed with `.` |
 | `'Name' needs an object.` | An instance method was called without a receiver |
-| `No matching constructor for T.` | Constructor arguments match no overload |
-| `Constructor of 'Dog' must call 'Animal(...)'.` | The parent constructor requires arguments |
-| `Constructor calls 'Animal' more than once.` | The parent constructor was called twice |
-| `Class 'T' is abstract.` | An abstract class was constructed |
-| `Interface 'T' cannot be constructed.` | An interface was constructed |
-| `Class 'T' can inherit one class; extra parents must be interfaces.` | A second class parent was written |
-| `Unknown parent '...'` | A parent name does not resolve |
-| `Invalid parent list for 'T'.` | The parent list is malformed |
-| `Method 'Name' cannot be Virt because the inherited method is not Virt.` | A derived `Virt` method overrides a non-virtual base method |
-| `Cannot call undefined Virt method 'Name'.` | A pure virtual method was called on a type that did not implement it |
-| `Mv parameters are references. Write 'Mv T &name'.` | A move parameter was written as a pointer or value |
-| `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class |
-| `Cannot copy-assign T; the class defines a move and no copy.` | A named object was copy-assigned from a move-only class |
+| `Static method 'Name' is called as Class::Name().` | A static method was called with `.` |
+| `No matching overload for 'Name'.` | No overload matched the arguments |
+| `No matching constructor for T.` | No constructor matched the arguments |
 | `Reference argument must be an lvalue.` | A reference parameter received a temporary or a cast. See [References](References) |
 | `Reference initializer must be an lvalue.` | A reference local was initialized from a temporary. See [References](References) |
 | `Reference return needs an lvalue.` | A reference return used a temporary. See [References](References) |
+| `Mv parameters are references. Write 'Mv T &name'.` | A move parameter was written as a pointer or value |
+| `Multi-value assignment needs a function call on the right.` | Several destinations were assigned from a non-call |
+| `Multi-value assignment count does not match Name` | Destination count differed from the return count |
+| `Return value count does not match the function signature.` | `Return` count is wrong |
+| `Multiple return values used in a single-return function.` | `Return a, b` was used in a single-return function |
+| `No global entry function found. The entry must be declared outside any namespace.` | `Main` was missing or nested |
+| `Unknown function pointer 'name'.` | A call used a name that is not a function pointer |
+| `Invalid function-pointer declaration.` | A typed function pointer declaration was malformed |
+| `Function-pointer initializer must be FnAddr(Func).` | A function pointer was initialized from something other than `FnAddr` |
+| `Unknown function in FnAddr.` | `FnAddr` named an unknown function |
+| `Platform ABI function cannot return multiple values: Name` | `Extern` or `Main` returned several values |
+
+## Classes and inheritance
+
+| Message | Cause |
+| --- | --- |
+| `Interface 'T' cannot be constructed.` | An interface was constructed or allocated |
+| `Class 'T' is abstract.` | An abstract class was constructed or allocated |
+| `Cannot call undefined Virt method 'Name'.` | A pure virtual method was called on a type that did not implement it |
+| `Method 'Name' cannot be Virt because the inherited method is not Virt.` | A derived `Virt` method overrides a non-virtual base method |
+| `= Null is only valid on a Virt method.` | `= Null` was written on a non-virtual method |
+| `Invalid parent list for 'T'.` | The parent list is malformed |
+| `Unknown parent 'Name'.` | A parent name does not resolve |
+| `Class 'T' can inherit one class; extra parents must be interfaces.` | A second class parent was written |
+| `Constructor of 'Derived' must call 'Parent(...)'.` | The parent requires constructor arguments |
+| `Constructor calls 'Parent' more than once.` | The parent constructor was called twice |
+| `Constructors cannot be Const.` | A constructor was marked `Const` |
+| `Destructors cannot be Const.` | A destructor was marked `Const` |
+| `Destructor '~T' takes no parameters.` | A destructor listed parameters |
+| `Destructor '~Name' does not match class 'U'.` | The destructor name does not match the class |
+| `Class 'T' already has a destructor.` | A second destructor was declared |
+| `Cannot store "Derived" in "Other *".` | A pointer assignment is not a valid upcast |
+| `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class |
+| `Cannot copy-assign T; the class defines a move and no copy.` | A named object was copy-assigned from a move-only class |
 | `Class 'T' already has a conversion to ...` | Two conversions target the same destination |
 | `Cannot convert 'T' to 'U'.` | A class object was used where `U` is required and no matching conversion exists |
 | `Conversion operators cannot be Static.` | A conversion was marked `Static` |
 | `Conversion operator cannot return Void.` | A conversion was written with `Void` |
-| `Destructor '~T' does not match class 'U'.` | The destructor name does not match the class |
-| `Destructor '~T' takes no parameters.` | The destructor listed parameters |
-| `Class 'T' already has a destructor.` | A second destructor was declared |
-| `Cannot store "Derived" in "Other *".` | A pointer assignment is not a valid upcast |
+| `Class 'T' has no + operator.` | An overloadable operator was used and the class does not define it |
+| `[] assignment needs a pointer or reference return from operator[].` | `obj[i] = v` used an `operator[]` that does not return a pointer or reference |
 | `Pointer arithmetic needs an integer offset. Dereference the pointer to use a class operator.` | A class pointer was combined with a class operator |
 | `Cannot add two pointers.` | Two pointers were added |
-| `Unknown type 'T'.` | A type name does not resolve |
+| `Cannot subtract a pointer from a non-pointer.` | A pointer was subtracted from a non-pointer |
+| `Cannot dereference 'name'; ...` | `*` was applied to a non-pointer |
 
-## Control flow and other statements
+## Arrays, heap, and builtins
+
+| Message | Cause |
+| --- | --- |
+| `Unsized array name needs a brace initializer.` | `T name[]` omitted `{ ... }` |
+| `Too many initializers for array name.` | A brace list was longer than the array |
+| `Invalid array initializer for name.` | The brace list was malformed |
+| `Unsized heap array name needs a brace initializer.` | `New T[]` omitted the brace list |
+| `Heap array initializer requires a primitive element type.` | A class heap array used a brace initializer |
+| `Heap initializer requires a primitive element type.` | `New Type(value)` used a non-primitive type |
+| `Invalid heap array size for New T.` | The heap array size was malformed |
+| `Unsupported New expression for T.` | The `New` form is not recognized |
+| `Heap OperatorNew not found.` | The heap unit is missing `OperatorNew` |
+| `Heap OperatorDelete not found.` | The heap unit is missing `OperatorDelete` |
+| `Heap OperatorDeleteArray not found.` | The heap unit is missing `OperatorDeleteArray` |
+| `Unknown pointer in Del/DelArr: name` | `Del` or `DelArr` named an unknown pointer |
+| `Del/DelArr needs a pointer: name` | `Del` or `DelArr` named a non-pointer member |
+| `IsA: unknown type "T".` | `IsA` named an unknown type |
+| `IsA: unknown pointer "name".` | `IsA` named an unknown pointer |
+| `Range-for needs For (Type name : array).` | The range-for header was malformed |
+| `Range-for needs an array.` | The range-for source was not a stack or heap array |
+| `Syscall is only available for --target linux or macos.` | `Syscall` was used for Windows |
+
+## Control flow
 
 | Message | Cause |
 | --- | --- |
@@ -123,40 +143,15 @@ Language errors include the source file and line when that location is known, as
 | `Duplicate Case value.` | Two `Case` arms used the same value |
 | `Default does not take a value.` | `Default` was given a value |
 | `Switch already has a Default.` | Two `Default` arms were written |
+| `Case is only valid in a Switch body.` | `Case` or `Default` appeared outside `Switch` |
 | `Defer cannot take that statement.` | `Defer` was applied to control flow. See [Memory and Heap](Memory-and-Heap#defer) |
-| `Defer cannot nest inside another Defer.` | A `Defer` contained another `Defer`. See [Memory and Heap](Memory-and-Heap#defer) |
-| `Defer is only valid inside a function.` | `Defer` appeared at file scope. See [Memory and Heap](Memory-and-Heap#defer) |
-| `Defer needs a statement.` | `Defer` had no following statement. See [Memory and Heap](Memory-and-Heap#defer) |
-| `Range-for needs For (Type name : array).` | The range-for header was malformed |
-| `Range-for needs an array.` | The range-for source was not a stack or heap array |
-| `[] assignment needs a pointer or reference return from operator[].` | `obj[i] = v` used an `operator[]` that does not return a pointer or reference |
-| `Return value count does not match the function signature.` | `Return` count is wrong |
-| `Multi-value assignment needs a function call on the right.` | Several destinations were assigned from a non-call |
-| `No global entry function found. The entry must be declared outside any namespace.` | An executable has no global `Main` |
-| `Syscall is only available for --target linux or macos.` | `Syscall` was used for a Windows target |
-| `Alias must be written as Alias Name = Template<Args>.` | Alias syntax is wrong |
-| `Alias Name must name a class template instance.` | The alias right-hand side is not a class template instance |
-| `Alias Name must be declared with the template that owns it.` | A consumer declared an alias for a library template |
-| `Alias Name must be declared in the same source as Template.` | The alias and template live in different files |
-| `Alias Name is already defined.` | The alias name collides with an existing alias or template |
-| `Template Name has no body.` | A template declaration had no body |
-| `Template Name is already defined.` | A class or struct template name was reused |
-| `Template argument count does not match Name.` | Instantiation used the wrong number of arguments |
-| `Invalid template parameter list for Name.` | The `<...>` list is malformed |
-| `Heap array initializer requires a primitive element type.` | A class heap array used a brace initializer |
-| `Unsized heap array name needs a brace initializer.` | `New Type[]` was written without `{ ... }` |
-| `Unknown function in FnAddr.` | `FnAddr` named a function that does not exist |
-| `Function-pointer initializer must be FnAddr(Func).` | A typed function pointer was initialized from something other than `FnAddr` |
-| `Unterminated string literal.` | A string was not closed |
-| `Unterminated character literal.` | A character literal was not closed |
-| `Characters cannot extend to more than one.` | A character literal contained more than one character |
-| `Declaration parsing failed.` | A declaration error stopped the compile |
-| `Code generation failed.` | A later compile step failed |
+| `Defer cannot nest inside another Defer.` | A `Defer` contained another `Defer` |
+| `Defer is only valid inside a function.` | `Defer` appeared at file scope |
+| `Defer needs a statement.` | `Defer` had no following statement |
+| `Failed to compile statement in Name.` | A statement in that function failed |
+| `Function body failed to compile: Name` | The function body failed |
+| `Code generation failed.` | Code generation failed after declarations |
 | `No machine code produced.` | The compile produced an empty image |
-
-## Linker
-
-See [Linker](Linker).
 
 ## Reading a failed compile
 

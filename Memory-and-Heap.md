@@ -12,17 +12,21 @@ Void OperatorDelete(UInt_64 ptr)
 Void OperatorDeleteArray(UInt_64 ptr)
 ```
 
-The compiler looks up `ehs::Heap::OperatorNew`, `ehs::Heap::OperatorDelete`, and `ehs::Heap::OperatorDeleteArray` first, then the unqualified names. The shipped heap units declare those functions inside `Namespace ehs` and `Namespace Heap`.
+The compiler looks up `ehs::Heap::OperatorNew`, `ehs::Heap::OperatorDelete`, and `ehs::Heap::OperatorDeleteArray` first, then the unqualified names. The shipped heap units declare those functions inside `Namespace ehs` and `Namespace Heap`. Windows allocates with `VirtualAlloc`. Linux allocates with `mmap` through `Syscall`. The shipped macOS units call `mmap` through `Extern`. Fresh anonymous mappings and `MEM_COMMIT` allocations start as zeros. Stack class locals are zeroed by the compiler before construction. See [Classes](Classes).
 
 `--heap` selects the unit. Filename tags apply. A relative path resolves from the source file. If omitted, the compiler loads `Heap` next to `ArctyxTools`, or from the parent folder when the tool sits in `build`.
 
 Shipped units: `Heap_Windows.arc`, `Heap_X64_Linux.arc`, `Heap_AARCH64_Linux.arc`, `Heap_X64_MacOS.arc`, `Heap_AARCH64_MacOS.arc`.
+
+Windows uses `VirtualAlloc` and `VirtualFree`. Linux uses `mmap` and `munmap` through `Syscall`. The shipped macOS units call `mmap` through `Extern` and currently leave delete as a no-op.
 
 ## Allocation
 
 See [Built-in Functions](Built-in-Functions) for every `New` form.
 
 The compiler rounds the requested size up to a multiple of 16. Size 0 becomes 1 first. Heap arrays include an 8-byte count cookie in front of the first element. The returned pointer names the first element. `name.Length` reads that cookie.
+
+A class heap array default-constructs each element. A primitive heap declaration may use a brace initializer.
 
 ## Release
 
@@ -102,18 +106,6 @@ When the scope ends, the calls run as `Mark(3)`, then `Mark(2)`, then `Mark(1)`.
 ### Nested scopes
 
 ```text
-Defer Mark(1)
-If (True)
-{
-	Defer Mark(2)
-	Mark(3)
-}
-Mark(4)
-```
-
-The inner block runs `Mark(2)` when that block ends. The function then runs `Mark(1)` after `Mark(4)`.
-
-```text
 UInt_8 Nested()
 {
 	Defer Mark(1)
@@ -162,7 +154,7 @@ Locals, parameters, and local arrays live on the stack. Class locals are destroy
 
 ## Globals
 
-Globals live in `.data` for the life of the program.
+Globals live in `.data` for the life of the program. Class globals are constructed before `Main`.
 
 ## Failure
 

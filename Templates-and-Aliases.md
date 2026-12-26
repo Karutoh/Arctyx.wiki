@@ -1,33 +1,13 @@
 # Templates and Aliases
 
-## Class template
+## Class templates
 
 ```text
 Class Box<T>
 {
 	T value
-
-	Box(T v)
-	{
-		this->value = v
-	}
-
-	T Get()
-	{
-		Return this->value
-	}
 }
 
-Box<UInt_64> n(4)
-```
-
-`Box<UInt_64>` instantiates the template. The generated type is `Box$UInt_64`. Nested instantiations continue the mangling: `Vector$Str$Char_8`.
-
-Struct templates use the same parameter syntax.
-
-## Value parameter
-
-```text
 Class Slot<UInt_64 N>
 {
 	UInt_64 Get()
@@ -36,12 +16,17 @@ Class Slot<UInt_64 N>
 	}
 }
 
+Box<UInt_64> box
 Slot<7> slot
 ```
 
-A parameter written as two names, such as `UInt_64 N`, is a value parameter. The body uses the name `N`. `Slot<7>` and `Slot<8>` are distinct types.
+A template parameter may be a type name or a value parameter written `Type Name`. Instantiation uses `Name<Args>`. Nested instantiations such as `Vector<Str<Char_8>>` are allowed.
 
-## Function template
+The generated name uses `$`. `Box<UInt_64>` becomes `Box$UInt_64`. A pointer argument uses `$P`.
+
+Struct templates use `Struct Name<T>`.
+
+## Function templates
 
 ```text
 T Max<T>(T a, T b)
@@ -51,44 +36,42 @@ T Max<T>(T a, T b)
 	Return b
 }
 
-UInt_64 m = Max<UInt_64>(3, 8)
-UInt_64 n = Max<UInt_64>(5)
+UInt_64 n = Max<UInt_64>(3, 5)
 ```
 
-The call supplies the type arguments. Function templates may overload by parameter list.
-
-## Instantiation rules
-
-- Parameters are written in `<>`
-- The template needs a body
-- A class or struct template name is defined once
-- Argument count must match parameter count
-- Nested instantiations are accepted when argument types are known
-- Conversion operators substitute template parameters the same way methods do
-
-## Libraries
-
-`--library` and `--shared` store template source. A consumer can instantiate those templates with its own type arguments.
-
-## `Alias`
+## Alias
 
 ```text
 Alias Box64 = Box<UInt_64>
-Alias Box8 = Box<UInt_8>
-
-Box64 n(4)
+Box64 box
 ```
 
-Required form: `Alias Name = Template<Args>`.
+`Alias` names a class template instantiation. It must be written as `Alias Name = Template<Args>.`
 
-Rejected:
+Rules:
 
-- `Alias Byte = UInt_8`
-- alias of an ordinary class
-- alias in a different file from the template
-- consumer alias of a library template
-- alias name that collides with an existing alias or template
+- The target must be a class template instance
+- `Alias Byte = UInt_8` is rejected
+- The alias must be declared in the same source as the template that owns it
+- An alias of a library template must be declared with that template
+- A duplicate alias name is rejected
 
-A library publishes aliases next to the templates that own them. A consumer may use an exported alias.
+`tests/alias_bad_prim.arc`, `tests/alias_bad_local.arc`, and `tests/alias_bad_file.arc` check those rejections.
 
-`Alias` is a keyword only as the first token of a line.
+## Libraries
+
+A static library stores template source so a consumer can instantiate new type arguments. See [Includes and Libraries](Includes-and-Libraries).
+
+## Errors
+
+| Message | Cause |
+| --- | --- |
+| `Invalid template parameter list for Name.` | The `<...>` list is malformed |
+| `Template Name has no body.` | The template body is missing |
+| `Template Name is already defined.` | A second definition used the same name |
+| `Invalid template arguments for Name.` | The instantiation arguments are malformed |
+| `Template argument count does not match Name.` | Too few or too many arguments |
+| `Alias must be written as Alias Name = Template<Args>.` | The alias syntax is wrong |
+| `Alias Name must name a class template instance.` | The right-hand side is not a class template instantiation |
+| `Alias Name must be declared in the same source as Template.` | The alias and the template live in different files |
+| `Alias Name must be declared with the template that owns it.` | A consumer aliased a library template |

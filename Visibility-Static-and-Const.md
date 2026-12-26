@@ -1,83 +1,111 @@
 # Visibility, Static, and Const
 
-## Modifier order
+## Visibility
 
-Modifiers come before the declaration. `Priv` and `Prot` cannot be combined. Duplicate modifiers are rejected.
+Declarations are public by default.
 
-```text
-Priv UInt_64 secret
-Prot UInt_64 guarded
-Static UInt_64 count
-Const UInt_64 tag = 9
-Static Const UInt_64 id = 1
-Virt UInt_64 Eat()
-```
+| Modifier | Visibility |
+| --- | --- |
+| none | Public |
+| `Priv` | Owning class or struct, or the defining compilation for a file-scope symbol |
+| `Prot` | Owning class and classes that inherit it |
 
-## Public by default
+`Prot` is valid only on class or struct members. A declaration cannot be both `Priv` and `Prot`. Duplicate modifiers are rejected.
 
-Every declaration is public unless marked `Priv` or `Prot`. `Pub` is rejected.
+Imported `Priv` symbols stay hidden from consumers. File-scope `Priv` remains visible inside the defining compilation.
 
-## `Priv`
+Access to a hidden member reports `'Name' is Priv.` or `'Name' is Prot.`
 
-- Class or struct member: visible only inside that type
-- File-scope function or global: visible in the defining compilation
-- Shared library: hidden from native exports
+## `Static`
 
-## `Prot`
-
-Valid only on class or struct members. Visible inside the owning type and derived classes.
-
-## `Static` locals
+### Static locals
 
 ```text
-Static UInt_64 n = 0
+Static UInt_64 calls = 0
+Static UInt_64 * Const slot = &value
 ```
 
-Initialized on first execution. Persists across calls.
+A static local lives in `.data`, is initialized once, and keeps its value across calls.
 
-## `Static` class members
+### Static class members
 
 ```text
 Static UInt_64 count
-Static Const UInt_64 tag = 9
+
 Static UInt_64 Count()
+{
+	Return count
+}
+
+Box::Count()
 ```
 
-One shared variable per class. A static method is called as `Box::Count()`.
+A static member belongs to the class. A static method has no `this`. Call it as `Box::Count()`.
 
-## File-scope `Static`
+### File-scope `Static`
 
-Hides the symbol from shared-library native exports. A static `.arclib` consumer can still see it. See [Current Limits](Current-Limits).
+A file-scope or namespace-scope `Static` symbol is hidden from native shared-library exports. A consumer of a static `.arclib` can still call those symbols. Class `Static` members remain exported from shared libraries.
 
-## `Const` bindings
+## `Const` values
 
 ```text
 Const UInt_64 k = 7
-Const Box b(4)
 ```
 
-Assignment and increment are rejected. A `Const` local needs an initializer. A file-scope `Const` needs a literal: a number, a negated number, a float, or `True` / `False`. Literal `Const` globals are immediates.
+A `Const` local or field cannot be assigned after initialization. Assignment reports `Cannot assign to Const 'k'.`
 
-An instance `Const` field may be assigned in a constructor.
+A file-scope `Const` needs a literal initializer. That value is an immediate.
 
-A `Const` class object rejects object assignment, field assignment, and calls to methods that are not `Const`.
+An instance `Const` field may be set in a constructor:
+
+```text
+Const UInt_64 tag
+
+Box(UInt_64 v)
+{
+	this->tag = v
+}
+```
 
 ## `Const` pointers
 
-| Form | Pointer binding | Pointee |
-| --- | --- | --- |
-| `T *` | mutable | mutable |
-| `Const T *` | mutable | frozen |
-| `T * Const` | frozen | mutable |
-| `Const T * Const` | frozen | frozen |
+```text
+Const UInt_64 *frozen = &value
+UInt_64 * Const bound = &value
+Const UInt_64 * Const both = &value
+```
 
-A store through `Const T *` is rejected. Passing `Const T *` to a mutable `T *` parameter is rejected.
+| Form | Pointer binding | Store through the pointer |
+| --- | --- | --- |
+| `T *` | mutable | allowed |
+| `Const T *` | mutable | rejected |
+| `T * Const` | frozen | allowed |
+| `Const T * Const` | frozen | rejected |
+
+`Const T *` follows C++: the pointee is constant. `T * Const` freezes the pointer itself.
+
+A `Const` pointer binding needs an initializer. Reassignment reports `Cannot assign to Const 'bound'.` A store through `Const T *` reports `Cannot write through Const 'frozen'.`
+
+Pointer fields use the same spellings:
+
+```text
+UInt_64 * Const slot
+Const UInt_64 * frozen
+```
 
 ## `Const` methods
 
 ```text
 UInt_64 Get() Const
-Const Char_8 *() Const
+{
+	Return this->value
+}
 ```
 
-Callable on a `Const` object. Inside the method, `this` is `Const`. Constructors and destructors cannot be `Const`. Only instance methods can take `Const` after `()`.
+A `Const` method may be called on a `Const` object or through `Const Class *`. It cannot modify `this`. Calling a non-const method on a `Const` object reports `Cannot call 'Set' on Const 'box'.`
+
+Only instance methods can be marked `Const`. Constructors, destructors, and `Static` methods cannot.
+
+## Addresses of `Const` locals
+
+`&constLocal` produces an address. A later store through that pointer can change the local. See [Current Limits](Current-Limits).

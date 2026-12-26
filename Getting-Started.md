@@ -2,14 +2,14 @@
 
 ## Tool
 
-Unpack a [release package](Building), or build from source:
+Use a [release package](Building), or build from source:
 
 ```bash
 cmake -S . -B build
 cmake --build build
 ```
 
-Keep `ArctyxTools` next to `plugins/`. The tool loads architecture and language plugins from the directory that contains the executable.
+Keep `ArctyxTools` next to `plugins/`. The tool loads architecture plugins from `plugins/architectures` and the language plugin from `plugins/languages`, both under the directory that contains the executable.
 
 ## First program
 
@@ -29,7 +29,9 @@ Compile and run:
 ./Hello
 ```
 
-Flags come before the input path. `Main` is the executable entry. The integer it returns is the process exit code.
+On Windows the executable is typically `Hello.exe`. Flags come before the input path. `Main` is the executable entry. The integer it returns is the process exit code.
+
+`Main` may also take `Const Char_8 *args`. Many tests use that form. On Linux and macOS the start stub passes a zero first argument.
 
 ## Values and a branch
 
@@ -39,7 +41,7 @@ UInt_64 Add(UInt_64 a, UInt_64 b)
 	Return a + b
 }
 
-UInt_8 Main(Const Char_8 *args)
+UInt_8 Main()
 {
 	UInt_64 n = Add(2, 3)
 	If (n != 5)
@@ -48,7 +50,7 @@ UInt_8 Main(Const Char_8 *args)
 }
 ```
 
-Keywords are case-sensitive. Use `If` and `Return`.
+Write `If` and `Return`. `if` and `return` are rejected because keywords are case-sensitive.
 
 ## Heap
 
@@ -61,9 +63,11 @@ UInt_8 Main()
 }
 ```
 
-If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. See [Memory and Heap](Memory-and-Heap).
+If `--heap` is omitted, the compiler loads `Heap` from the Arctyx root next to `ArctyxTools`. See [Memory and Heap](Memory-and-Heap).
 
 ## Project file
+
+`Hello.arctyx`:
 
 ```text
 name=Hello
@@ -79,13 +83,13 @@ kind=executable
 ./ArctyxTools Hello.arctyx
 ```
 
-See [Compiler Usage](Compiler-Usage).
+Command-line flags override the matching project values. See [Compiler Usage](Compiler-Usage).
 
 ## Where to read next
 
 - [Language Overview](Language-Overview) lists every language construct
 - [Keyword Reference](Keyword-Reference) documents every keyword
 - [Built-in Functions](Built-in-Functions) documents `New`, `Sizeof`, `IsA`, and the other compiler functions
-- [References](References) documents `T &` locals, parameters, and returns
-- [Memory and Heap](Memory-and-Heap) documents `New`, `Del`, `DelArr`, and `Defer`
+- [References](References) documents `T &`
+- [Memory and Heap](Memory-and-Heap) documents allocation, release, and `Defer`
 - [Classes](Classes) documents objects

@@ -21,7 +21,11 @@
 | `Float_64` | 8 | signed | IEEE-754 double |
 | `Void` | 0 | | function result with no value |
 
-Primitive names are case-sensitive. Integers convert to float in mixed expressions. Float-to-integer conversion truncates toward zero, so `(UInt_64)3.9` is `3`.
+Primitive names are case-sensitive. `uint_64` reports `'uint_64' is not valid; the primitive is 'UInt_64'.`
+
+Integers convert to float in mixed expressions. Integer assignment from a float truncates toward zero, so `(UInt_64)3.9` is `3`. `Float_64 d = 4` stores `4.0`.
+
+`Bool` stores `True` as `1` and `False` as `0`. A numeric zero is also false in a condition.
 
 ## Pointer types
 
@@ -32,9 +36,19 @@ T * Const
 Const T * Const
 ```
 
-A pointer is 8 bytes. `T` may be a primitive, class, struct, interface, or another pointer. `Null` is the null pointer.
+A pointer is 8 bytes on every supported target. `T` may be a primitive, class, struct, interface, or another pointer. `Null` is the null pointer. `'null'` is rejected with `'null' is not valid; use 'Null'.`
 
-`Const T *` freezes the pointee. `T * Const` freezes the pointer binding.
+`&name` produces a pointer. `*p` dereferences. `p[i]` scales by the pointee size.
+
+`Const T *` freezes the pointee. The pointer may be reassigned. `T * Const` freezes the pointer binding. The pointee may still be written. `Const T * Const` freezes both.
+
+```text
+Const UInt_64 *frozen = &value
+UInt_64 * Const bound = &value
+Const UInt_64 * Const both = &value
+```
+
+See [Visibility, Static, and Const](Visibility-Static-and-Const).
 
 ## Reference types
 

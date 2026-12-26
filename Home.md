@@ -1,26 +1,23 @@
 # Arctyx
 
-Arctyx is a compiled systems language. **ArctyxTools** turns `.arc` sources and `.arctyx` projects into executables, static `.arclib` libraries, and shared libraries for x64 and AArch64 on Linux, Windows, and macOS.
+Arctyx is a compiled systems language. **ArctyxTools** compiles `.arc` sources and `.arctyx` projects into executables, static `.arclib` libraries, and native shared libraries for x64 and AArch64 on Linux, Windows, and macOS.
 
-This wiki documents the toolchain and every language construct the compiler accepts.
+This wiki is the language and toolchain reference. The standard support library is still under development and is omitted here.
 
-## Start
+## Start here
 
-1. [Getting Started](Getting-Started)
-2. [Building](Building)
-3. [Compiler Usage](Compiler-Usage)
-4. [Language Overview](Language-Overview)
-5. [Keyword Reference](Keyword-Reference)
-6. [Built-in Functions](Built-in-Functions)
+1. [Getting Started](Getting-Started) builds and runs a first program.
+2. [Building](Building) covers source builds and release packages.
+3. [Compiler Usage](Compiler-Usage) lists every command-line flag and project key.
+4. [Language Overview](Language-Overview) is the map of the language.
 
 ## Toolchain
 
-- [Getting Started](Getting-Started)
 - [Building](Building)
 - [Compiler Usage](Compiler-Usage)
-- [Targets and Source Files](Targets-and-Source-Files)
-- [Includes and Libraries](Includes-and-Libraries)
-- [Linker](Linker)
+- [Targets and Source Files](Targets-and-Source-Files) — tagged units and symbol fallback
+- [Includes and Libraries](Includes-and-Libraries) — `#include`, `.arclib`, shared libraries
+- [Linker](Linker) — images, vtables, process start
 
 ## Language
 
@@ -38,7 +35,7 @@ This wiki documents the toolchain and every language construct the compiler acce
 - [Inheritance and Interfaces](Inheritance-and-Interfaces)
 - [Structs](Structs)
 - [Visibility, Static, and Const](Visibility-Static-and-Const)
-- [Memory and Heap](Memory-and-Heap)
+- [Memory and Heap](Memory-and-Heap) — heap units, `New`/`Del`/`DelArr`, and `Defer`
 - [Templates and Aliases](Templates-and-Aliases)
 - [Move, Copy, and Operator Overloads](Move-Copy-and-Operators)
 - [Namespaces and Enums](Namespaces-and-Enums)
@@ -48,7 +45,9 @@ This wiki documents the toolchain and every language construct the compiler acce
 - [Diagnostics](Diagnostics)
 - [Current Limits](Current-Limits)
 
-## Compile
+## Compile a program
+
+Flags come before the input. An executable needs a global `Main`. `New`, `Del`, and `DelArr` need a heap unit.
 
 ```bash
 ./ArctyxTools Main.arc Main
@@ -56,4 +55,4 @@ This wiki documents the toolchain and every language construct the compiler acce
 ./ArctyxTools path/to/App.arctyx
 ```
 
-Flags come before the input. Keywords and primitive names are case-sensitive. An executable needs a global `Main`. `New`, `Del`, and `DelArr` need a heap unit. If `--heap` is omitted, ArctyxTools loads `Heap` from its own folder.
+Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive.

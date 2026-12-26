@@ -16,7 +16,7 @@ Buf(Buf *src)
 Buf(Buf &src)
 ```
 
-`Ctor` lookup treats those forms as copy constructors. A by-value parameter such as `Buf(Buf src)` is a different constructor shape. Reference parameters are documented on [References](References).
+Those forms are copy constructors. Reference parameters are documented on [References](References).
 
 ## Move
 
@@ -58,43 +58,70 @@ Mv parameters are references. Write 'Mv Buf &name'.
 
 Members of the source use `.`, as in `src.len`.
 
-The compiler also moves when it can prove the source is a temporary: returning a class object, or assigning from a call. If the class has no user move, the compiler moves by copying the bytes and zeroing the source.
-
-`Buf z(Mv y)` works even when the class has no move constructor. In that case the compiler uses the same byte move.
-
-If a class defines a move and defines no copy, copying a named object is an error:
+If a class defines a move and no copy, copying a named object is rejected:
 
 ```text
 Cannot copy Buf; the class defines a move and no copy.
 Cannot copy-assign Buf; the class defines a move and no copy.
 ```
 
-A moved-from object is still destroyed. Pointer fields are released only if the destructor does so.
+A moved-from object is still destroyed at scope end.
+
+## Assignment of classes that need destruction
+
+If a class needs destruction and defines no assignment operator, assignment destroys the destination first and then copies or moves the source. See [Classes](Classes).
 
 ## Operator overloads
 
-A class may overload:
-
 ```text
-= + - * / % < > <= >= == != && || & | ^ << >> ++ --
-+= -= *= /= %= &= |= ^= <<= >>= []
+UInt_64 +(Num *o)
+UInt_64 -(Num *o)
+Void =(Num *src)
+Void +=(Num *o)
+Void ++()
+UInt_64()
+UInt_64 *[](UInt_64 i)
+UInt_64 &[](UInt_64 i)
 ```
 
-`!`, `~`, `?`, and `.` are not overloadable.
+Overloadable operators include arithmetic, compound assignment, increment, decrement, assignment, indexing, and conversion.
 
 ```text
-UInt_64 +(Buf *other)
+Num a(2)
+Num b(3)
+If (a + b != 5)
+	Return 1
+a += b
+++a
+UInt_64 n = a
+```
+
+A conversion operator is written as the destination type and empty `()`:
+
+```text
+Virt UInt_64()
 {
-	Return this->len + other->len
+	Return this->v
 }
-
-If (c + d == 13)
-	Return 0
 ```
 
-The method name is the operator. The left operand is `this`. The right operand is typically a pointer to the other object.
+Conversion operators cannot be `Static` and cannot return `Void`. A class may have one conversion to a given destination. Conversion applies to a named class local or `this`.
 
-`++` and `--` take empty `()`. Assignment may be overloaded in copy and move form. A named right-hand object uses the copy operator when one exists. `Mv` or a temporary uses the move operator.
+## Virtual operators
+
+```text
+Virt UInt_64 +(Num *o)
+```
+
+A derived class overrides a `Virt` operator with the same signature. `Num *p = &derived; *p + b` uses the derived operator. `p + b` moves the pointer and is rejected when that mix is invalid:
+
+```text
+Pointer arithmetic needs an integer offset. Dereference the pointer to use a class operator.
+```
+
+Write `*p + b` to invoke a class operator through a pointer.
+
+## Indexing
 
 A load such as `bag[i]` calls `operator[]`. Assignment `bag[i] = v` stores through a pointer or reference returned by `operator[]`. A pointer return is written `UInt_64 *[](UInt_64 i)`. A reference return is written `UInt_64 &[](UInt_64 i)`. If the overload returns neither, assignment reports:
 
@@ -102,43 +129,6 @@ A load such as `bag[i]` calls `operator[]`. Assignment `bag[i] = v` stores throu
 [] assignment needs a pointer or reference return from operator[].
 ```
 
-Operators may be marked `Virt`. A derived class with the same operator and the same parameters overrides that slot. Dispatch through a base pointer follows the object's vtable. A derived operator that is not marked `Virt` still overrides a virtual base operator of the same signature.
+## Missing operators
 
-Pointer arithmetic on a class pointer moves the pointer:
-
-```text
-++p
-```
-
-Write `*p + b` to invoke a class operator through a pointer. Mixing a pointer offset with a class operator is rejected with `Pointer arithmetic needs an integer offset. Dereference the pointer to use a class operator.`
-
-## Conversion operators
-
-```text
-Class Text
-{
-	Priv Char_8 *data
-	UInt_64 len
-
-	Const Char_8 *()
-	{
-		Return this->data
-	}
-
-	UInt_64()
-	{
-		Return this->len
-	}
-}
-
-Text t
-Char_8 *p = t
-UInt_64 n = t
-UInt_64 m = (UInt_64)t
-```
-
-The destination type is the operator name, followed by empty `()`. The same overload is used for an implicit conversion and for an explicit cast. An implicit conversion applies when a named class local or `this` is used where the destination type is expected. A temporary class value is not converted.
-
-`Const` on the destination is part of the written type. After `Const` is stripped, `Const Char_8 *` matches a `Char_8 *` destination. Mark the operator `Const` after `()` to convert a `Const` object: `Const Char_8 *() Const`.
-
-A class may define one conversion for each destination type and pointer form. A second conversion to the same destination is rejected with `Class 'T' already has a conversion to ...`. A derived class inherits conversions from its parent. A conversion may be `Virt`. Conversion operators cannot be `Static` and cannot return `Void`.
+Using an operator the class does not define reports `Class 'T' has no + operator.` or the matching operator name.
