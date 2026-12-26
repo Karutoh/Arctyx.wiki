@@ -14,7 +14,7 @@ Extern "kernel32.dll" UInt_32 VirtualFree(UInt_64 address, UInt_64 size, UInt_32
 The macOS heap unit declares:
 
 ```text
-Extern "/usr/lib/libSystem.B.dylib" UInt_64 mmap(UInt_64 addr, UInt_64 size, UInt_64 Prot, UInt_64 flags, UInt_64 fd, UInt_64 offset)
+Extern "/usr/lib/libSystem.B.dylib" UInt_64 mmap(UInt_64 addr, UInt_64 size, UInt_64 protect, UInt_64 flags, UInt_64 fd, UInt_64 offset)
 ```
 
 A declaration may omit the library string:
