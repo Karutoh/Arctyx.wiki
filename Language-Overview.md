@@ -1,55 +1,75 @@
 # Language Overview
 
-Arctyx is a compiled systems language with classes, pointers, templates, and manual heap allocation. The generated program is native code for the selected architecture and OS.
+This page is the map of the language. Each construct has a dedicated page.
 
-## Source
+## Program shape
 
-A program is a set of declarations in `.arc` files: functions, classes, interfaces, structs, enums, namespaces, globals, and `#include` directives. An `.arctyx` project file names the entry source and the build settings.
+A program is a set of declarations: functions, classes, interfaces, structs, enums, namespaces, globals, and `#include` lines. Bodies open with `{` on the line after the header. Statements end at a newline or `;`.
 
-Declarations are public by default. `Priv` and `Prot` restrict access. `Pub` is rejected.
+An executable starts at global `Main`. `Main` may take no parameters or `Const Char_8 *args`.
 
-Bodies open with `{` on the line after the header.
+Declarations are public by default. `Priv` and `Prot` restrict access.
 
-## Entry
+## Names and literals
 
-An executable starts at a global `Main` function. `Main` may take no parameters or `Const Char_8 *args`. The integer it returns is the process exit code. `Main` must sit outside every namespace.
+See [Lexical Structure](Lexical-Structure).
 
-## Values
+- Identifiers, keywords, primitives, `True`, `False`, `Null`, and `this` are case-sensitive
+- Integers: decimal, `0x` hex, `0b` binary
+- Floats contain a decimal point
+- Characters such as `'A'` are integer values
+- Strings such as `"hi"` have type `Char_8 *`
 
-| Kind | Written as |
+## Types
+
+See [Types](Types).
+
+Primitives, pointers, references, arrays, classes, interfaces, structs, enums, template instantiations, and function pointers.
+
+## Built-in functions
+
+See [Built-in Functions](Built-in-Functions).
+
+| Function | Role |
 | --- | --- |
-| Primitive | `UInt_64`, `Float_32`, `Bool`, ... |
-| Pointer | `T *` |
-| Const pointee | `Const T *` |
-| Const binding | `T * Const` |
-| Reference | `T &` |
-| Null pointer | `Null` |
-| Array | `T name[N]` or `New T[N]` |
-| Class object | `Box local(4)` or `New Box(4)` |
+| `New` | Heap allocation |
+| `Del` | Release one heap object |
+| `DelArr` | Release a heap array |
+| `Sizeof` | Allocation size in bytes |
+| `Length` | Array element count, written `name.Length` |
+| `IsA` | Runtime type test |
+| `TypeOf` | Runtime type id |
+| `FnAddr` | Function address |
+| `DataAddr` | Global address |
+| `Syscall` | Kernel call on Linux |
+| `Mv` | Move source |
 
-Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive.
+## Keywords
 
-## Behavior
+See [Keyword Reference](Keyword-Reference) for every keyword and its syntax.
 
-- [Control Flow](Control-Flow): `If`, `While`, `For`, `Switch`, `Defer`, `Return`
-- [Functions](Functions): overloads, references, defaults, multiple returns
-- [Classes](Classes): constructors, destructors, methods
-- [Inheritance and Interfaces](Inheritance-and-Interfaces): one class parent, interfaces, `Virt`
-- [Move, Copy, and Operator Overloads](Move-Copy-and-Operators): `Mv`, operators, conversions
-- [Templates and Aliases](Templates-and-Aliases): `Box<T>`, `Slot<UInt_64 N>`, `Alias`
-- [Memory and Heap](Memory-and-Heap): `New`, `Del`, `DelArr`
+Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, `Defer`, `Return`.
+
+Declarations: `Class`, `Interface`, `Struct`, `Enum`, `Namespace`, `Alias`, `Extern`, `Const`, `Static`, `Priv`, `Prot`, `Virt`.
+
+## Objects
+
+See [Classes](Classes), [Inheritance and Interfaces](Inheritance-and-Interfaces), and [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+
+Classes have constructors, destructors, methods, operators, conversions, inheritance, and virtual dispatch. A class may inherit one class and any number of interfaces.
 
 ## Qualification
 
-- Namespace members use `::`, as in `ehs::Console::Write`
-- Class and struct members use `.` and `->`
-- A static method is called as `Box::Count()`
-- A derived method can call a base implementation as `Animal::Eat()`
-- Enum members use `Color::Green`
+- `ehs::Console::Write` for namespace members
+- `box.Get()` and `ptr->Get()` for members
+- `Box::Count()` for static methods
+- `Animal::Eat()` for a base implementation
+- `Color::Green` for enum members
+- `items[i].value` for a field of an indexed class element
 
 ## Interop
 
-`Extern` calls a C ABI function. `Syscall` issues a Linux kernel call. `FnAddr` and `DataAddr` produce absolute addresses. See [Foreign Functions](Foreign-Functions).
+See [Foreign Functions](Foreign-Functions). `Extern` calls a C ABI function. `Syscall` is a Linux kernel call. `FnAddr` and `DataAddr` produce absolute addresses.
 
 ## Machine behavior
 

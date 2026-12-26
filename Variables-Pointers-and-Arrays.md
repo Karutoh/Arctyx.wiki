@@ -1,6 +1,6 @@
 # Variables, Pointers, and Arrays
 
-## Locals
+## Local variables
 
 ```text
 UInt_64 n = 4
@@ -9,108 +9,105 @@ Float_64 x = 1.5
 Bool ok = True
 UInt_64 &r = n
 UInt_8 test = 5, a = 2
+Const UInt_64 k = 7
+Static UInt_64 calls = 0
 ```
 
-A local may be declared with or without an initializer. Locals are scoped to the block that declares them. Several locals of the same type may share a declaration. A reference local must be initialized from an lvalue.
+A local belongs to the block that declares it. Several locals of the same type may share a declaration. A scalar without an initializer is not implicitly zeroed. A reference local needs an lvalue initializer.
 
-A scalar declaration without an initializer leaves the storage as the stack provides it. A sized array declaration zero-fills missing elements.
-
-## Globals
+## Global variables
 
 ```text
 UInt_64 counter = 0
 Float_64 g = 1.5
 UInt_8 table[4] = {10, 20, 30, 40}
+Const UInt_64 tag = 9
 Box gbox(4)
 ```
 
-Globals live in `.data`. A `Const` global with a literal initializer becomes an immediate constant. A class global is constructed at startup, before `Main`.
+Globals live in `.data`. A literal `Const` global is an immediate. A class global is constructed before `Main`.
 
 ## Pointers
 
 ```text
 UInt_64 value = 10
 UInt_64 *p = &value
-UInt_64 n = *p
 *p = 20
+UInt_64 n = *p
+p[0] = 30
 
 UInt_64 *empty = Null
-If (empty == Null)
-	Return
 ```
 
-`&` takes the address of a local or global. `*` loads or stores through a pointer.
-
-`Const UInt_64 *p` may read `*p` and may be reassigned. A store through `p` is rejected. `UInt_64 * Const p` may write through `*p` and cannot be reassigned.
-
-Member access on a pointer uses `->`. Member access on an object uses `.`:
+`&` takes an address. `*` dereferences. Pointer indexing scales by the pointee size.
 
 ```text
-Box *heap = New Box()
-heap->value = 4
-Box local(4)
-local.value = 4
+Const UInt_64 *frozen = &value
+UInt_64 * Const bound = &value
 ```
 
-## Indexing
+`frozen` may be reassigned and cannot store through `*frozen`. `bound` may store through `*bound` and cannot be reassigned.
+
+```text
+Box local(4)
+Box *heap = New Box(4)
+local.value = 4
+heap->value = 4
+```
+
+## Arrays
 
 ```text
 Char_8 buf[4]
 buf[0] = 65
-UInt_64 idx = 0
-buf[idx + 1] = 66
-
-UInt_8 *heap = New UInt_8[4]
-heap[1] = 7
-
+UInt_64 hits[3] = {592, 700, 1}
+UInt_8 unsized[] = {7, 8, 9}
+Char_8 name[] = "ok"
 Inner items[2]
-items[0].value = 4
+items[1].value = 11
+```
+
+The index may be an expression. Indexing is unchecked. A sized array zero-fills missing elements. Extra initializers are an error. An unsized array needs a brace initializer.
+
+```text
+UInt_8 *heap = New UInt_8[4]
+UInt_8 *filled = New UInt_8[] = {1, 2, 3}
 Item *heapItems = New Item[3]
 heapItems[1].value = 11
 holder.items[0].value = 4
 ```
 
-The index may be an expression. Indexing scales by the element size. Indexing is unchecked.
-
-An indexed class element uses `.` for fields. Member chains such as `o.inner.value` and `items[i].inner.field` read or write nested fields.
+Heap array brace initializers require a primitive element type.
 
 ```text
-UInt_64 nums[3] = {1, 2, 3}
-If (nums.Length != 3)
-	Return 1
-If (Sizeof(nums) != 24)
-	Return 2
+nums.Length
+Sizeof(nums)
+For (UInt_64 n : nums)
 ```
 
-## Out-parameters and references
+## Member chains
 
 ```text
-Void Fill(UInt_64 *out)
-{
-	*out = 300
-}
+o.inner.value
+items[i].inner.field
+Make().value
+holder.items[0].Get()
+```
 
-UInt_64 x = 0
+## Addresses for calls
+
+```text
 Fill(&x)
-
-Void Inc(UInt_64 &n)
-{
-	n = n + 1
-}
-
 Inc(x)
 ```
 
-A pointer parameter receives an address. A reference parameter receives an lvalue without `&`.
+A pointer parameter receives an address. A reference parameter receives an lvalue.
 
 ## String-initialized locals
 
 ```text
-Char_8 *Name()
-{
-	Char_8 text[] = "x64"
-	Return text
-}
+Char_8 text[] = "x64"
+Return text
 ```
 
-String-initialized local arrays are stored in `.data`, so returning their address remains valid after the function returns. Returning the address of an ordinary stack local is unsafe.
+Those arrays live in `.data`, so the returned address remains valid. Returning the address of an ordinary stack local is unsafe.

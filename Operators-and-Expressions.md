@@ -1,33 +1,49 @@
 # Operators and Expressions
 
-## Operators
+## Operator list
 
-| Operator | Meaning |
+| Operator | Function |
 | --- | --- |
 | `=` | assignment |
-| `+=` `-=` `*=` `/=` `%=` `&=` `\|=` `^=` `<<=` `>>=` | compound assignment |
+| `+=` `-=` `*=` `/=` `%=` | arithmetic compound assignment |
+| `&=` `\|=` `^=` `<<=` `>>=` | bitwise compound assignment |
 | `+` `-` `*` `/` `%` | arithmetic |
 | `++` `--` | increment and decrement, prefix or postfix |
-| `<` `>` `<=` `>=` `==` `!=` | comparison |
+| `<` `>` `<=` `>=` | relational comparison |
+| `==` `!=` | equality comparison |
 | `&&` `\|\|` | logical and, logical or |
 | `!` | logical not |
 | `&` `\|` `^` | bitwise and, or, xor |
 | `~` | bitwise not |
 | `<<` `>>` | shifts |
-| `cond ? a : b` | ternary |
-| `&` | address-of |
-| `*` | multiply, or dereference |
+| `?:` | ternary selection |
+| unary `&` | address-of |
+| unary `*` | dereference |
+| unary `-` `+` | sign |
 | `.` `->` | member access |
 | `::` | qualification |
 | `[]` | indexing |
-| `(T)` `(T *)` `(Const T *)` | cast |
-| `Sizeof` | allocation size in bytes |
+| `(T)` | cast |
 
-Logical conditions treat zero as false and any other value as true. `!x` is `True` when `x` is zero, `False`, or `Null`. `~x` inverts the bits of an integer. `cond ? a : b` selects `a` when `cond` is nonzero and `b` otherwise.
+## Meaning
+
+Zero is false. Any other value is true.
+
+`!x` is `True` when `x` is zero, `False`, or `Null`.
+
+`~x` inverts integer bits.
+
+`cond ? a : b` evaluates `a` when `cond` is nonzero and `b` otherwise.
+
+Integer arithmetic uses the converted operand width. Signed overflow wraps. Division and remainder use the CPU instruction for the operand types. Float arithmetic uses `Float_32` or `Float_64`. Mixing integer and float converts the integer to float.
+
+String comparison compares addresses.
+
+`&&` evaluates the right operand only when the left operand is nonzero. `||` evaluates the right operand only when the left operand is zero. Both yield `True` or `False`.
 
 ## Precedence
 
-The ternary operator is applied before binary operators. Among binary operators, from lowest to highest:
+Ternary is applied before binary operators. Binary precedence, lowest to highest:
 
 1. `||`
 2. `&&`
@@ -40,46 +56,51 @@ The ternary operator is applied before binary operators. Among binary operators,
 9. `+` `-`
 10. `*` `/` `%`
 
-Unary `!`, `~`, `-`, `&`, and `*` bind tighter than binary operators. Parentheses group subexpressions.
+Unary operators bind tighter than binary operators. Parentheses group subexpressions.
 
-## Assignment and arithmetic
+## Assignment
 
 ```text
 n = n + 1
 n += 3
 ++n
 n++
+*p = 20
+items[i].value += 3
 ```
 
-`Const` bindings reject assignment and increment. `Const T *` rejects stores through the pointer. `T * Const` rejects reassignment of the pointer.
+`Const` bindings reject assignment and increment. `Const T *` rejects stores. `T * Const` rejects pointer reassignment.
 
-Integer operators use the width of the operands after conversion. Signed overflow wraps. Float operators use `Float_32` or `Float_64` arithmetic. Mixing an integer with a float converts the integer to float.
-
-String literals compare as addresses. Content comparison belongs in library code.
-
-## Calls and chains
+## Calls in expressions
 
 ```text
-UInt_64 n = Add(90, 20) + Add(1, 1)
-UInt_64 v = MakeOuter().inner.value
-o.inner.value = 8
-items[i].value = 11
-heap[0].value = 7
+Add(90, 20) + Add(1, 1)
+MakeOuter().inner.value
+fp(4)
+typed(5)
 ```
 
-Nested calls, member chains, and arithmetic after a call belong to the same expression. A class may overload `[]`. A load such as `bag[i]` calls that operator. Assignment `bag[i] = v` stores through the pointer or reference the operator returns.
+## Indexing and `[]` overloads
 
-## Multi-value results
+```text
+buf[i]
+ptr[i]
+bag[i]
+bag[i] = v
+rb[1] = 44
+```
 
-A function that returns several values is used on the right of a multi-value assignment. A single destination may take the first return value:
+Built-in indexing scales by element size. A class `[]` overload is used when the left operand is a class object. Assignment through `[]` needs the overload to return a pointer or a reference.
+
+## Class operators
+
+When the left operand is a class object, an overloadable operator calls the class method of that name. Pointer arithmetic on a class pointer moves the pointer. Write `*p + b` to invoke a class operator through a pointer.
+
+## Multi-value expressions
 
 ```text
 UInt_64 x, y = Pair(10, 20)
 UInt_64 first = Pair(11, 12)
 ```
 
-## Class operators
-
-When the left operand is a class object, overloadable operators call the class method of that name. Pointer arithmetic on a class pointer moves the pointer. To invoke a class operator on a pointer object, dereference it first: `*p + b`.
-
-A C-style cast such as `(UInt_64)obj` uses the class conversion operator when the operand is a class object or `this`.
+A multi-value assignment needs a call on the right. A single destination takes the first return value.

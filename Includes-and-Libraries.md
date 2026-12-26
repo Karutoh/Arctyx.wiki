@@ -17,6 +17,8 @@ A file is included once. A second include of the same resolved path is ignored. 
 
 `#include` must appear at the start of a line, after optional spaces or tabs. The path is quoted.
 
+`#library` is rejected. Link compiled libraries on the command line or with project `library=` entries.
+
 ## Linking a library
 
 ```bash
@@ -27,6 +29,8 @@ A file is included once. A second include of the same resolved path is ignored. 
 
 A project file may list `library=` entries. Relative project paths resolve from the project file. Relative library inputs on the command line resolve from the current directory. A relative `--link` path is resolved from the source file. When the command line names any library, that list replaces the project's `library=` entries.
 
+If a library path has no `.arclib`, `.so`, `.dll`, or `.dylib` suffix, the compiler appends `.arclib`.
+
 | Extension | Kind |
 | --- | --- |
 | `.arclib` | Static Arctyx library. Code and data are linked into the consumer. |
@@ -36,26 +40,30 @@ A project file may list `library=` entries. Relative project paths resolve from 
 
 An `.arclib` stores `.text` bytes, `.data` bytes, symbols and signatures, relocations, and template source when the library defined templates.
 
-Current libraries are written as format version 6. Version 6 records whether a parameter is a reference and whether a pointer parameter freezes the pointee. The reader still accepts versions 1 through 5.
+Current libraries are written as format version 6. Version 6 records whether a parameter is a reference and whether a pointer parameter freezes the pointee. The reader still accepts versions 1 through 6.
 
 Consumers can instantiate templates that the library stored, using the type arguments of the consumer.
+
+Enum constants and literal `Const` globals travel as immediates in library metadata. They are not DLL imports.
 
 ## Shared libraries
 
 A shared library written by `--shared` contains native code plus an Arctyx metadata section. Linking `math.so` reads that metadata so the consumer can call exported Arctyx functions, construct exported classes, and instantiate exported templates.
 
+Linux shared libraries store metadata in `.arctyx`. Windows shared libraries store metadata in `.arctyx`. macOS shared libraries store metadata in `__arctyx`.
+
 Place the shared library where the consumer can load it at runtime, according to the target OS.
 
-Each image owns its vtables. Objects constructed inside the library keep the library vtable. Objects a consumer instantiates use the consumer vtable.
+Each image owns its vtables. Objects constructed inside the library keep the library vtable. Objects a consumer instantiates use the consumer vtable. The consumer does not import `$vtable_init`, `$vtables_ready`, or `Class.$vtable`.
 
 Shared libraries hide:
 
 - `Priv` symbols
-- compiler-generated static-local storage
+- compiler-generated static-local storage, whose names begin with `$static.`
 - file-scope and namespace-scope `Static` symbols
-- string-literal symbols
+- string-literal symbols, whose names begin with `$lit.`
 
-Class `Static` members remain exported.
+Class `Static` members remain exported because their names contain `.`.
 
 ## Workflow
 

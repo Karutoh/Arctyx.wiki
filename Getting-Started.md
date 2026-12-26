@@ -1,21 +1,19 @@
 # Getting Started
 
-This page compiles and runs a first Arctyx program. Toolchain details are on [Building](Building) and [Compiler Usage](Compiler-Usage).
+## Tool
 
-## Install or build
-
-Unpack a release archive, or build from source:
+Unpack a [release package](Building), or build from source:
 
 ```bash
 cmake -S . -B build
 cmake --build build
 ```
 
-`ArctyxTools` loads plugins from the directory that contains the executable. Keep that layout intact. See [Building](Building).
+Keep `ArctyxTools` next to `plugins/`. The tool loads architecture and language plugins from the directory that contains the executable.
 
 ## First program
 
-Write `Hello.arc`:
+`Hello.arc`:
 
 ```text
 UInt_8 Main()
@@ -24,8 +22,6 @@ UInt_8 Main()
 }
 ```
 
-Statements end at a newline or at `;`. Function bodies open with `{` on the line after the header. `Main` is the executable entry. The value it returns is the process exit code.
-
 Compile and run:
 
 ```bash
@@ -33,15 +29,9 @@ Compile and run:
 ./Hello
 ```
 
-On Windows the output is `Hello.exe` when a project file is used, or the name given after the source. A positional output after the source is accepted:
+Flags come before the input path. `Main` is the executable entry. The integer it returns is the process exit code.
 
-```bash
-./ArctyxTools --arch x64 --target windows Hello.arc Hello.exe
-```
-
-Flags come **before** the input path.
-
-## A program with values
+## Values and a branch
 
 ```text
 UInt_64 Add(UInt_64 a, UInt_64 b)
@@ -58,11 +48,9 @@ UInt_8 Main(Const Char_8 *args)
 }
 ```
 
-`Main` may take no parameters or `Const Char_8 *args`. Keywords are case-sensitive: write `If` and `Return`, not `if` and `return`.
+Keywords are case-sensitive. Use `If` and `Return`.
 
-## Heap allocation
-
-`New`, `Del`, and `DelArr` need a heap unit. If `--heap` is omitted, ArctyxTools loads `Heap` from its own folder.
+## Heap
 
 ```text
 UInt_8 Main()
@@ -73,11 +61,9 @@ UInt_8 Main()
 }
 ```
 
-See [Memory and Heap](Memory-and-Heap).
+If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. See [Memory and Heap](Memory-and-Heap).
 
-## Project files
-
-An `.arctyx` file names the entry source and the build settings:
+## Project file
 
 ```text
 name=Hello
@@ -93,10 +79,11 @@ kind=executable
 ./ArctyxTools Hello.arctyx
 ```
 
-Command-line flags override the matching project values. See [Compiler Usage](Compiler-Usage).
+See [Compiler Usage](Compiler-Usage).
 
-## Next
+## Where to read next
 
-- [Language Overview](Language-Overview) for the shape of the language
-- [Classes](Classes) for objects, constructors, and methods
-- [Includes and Libraries](Includes-and-Libraries) for `#include` and compiled libraries
+- [Language Overview](Language-Overview) lists every language construct
+- [Keyword Reference](Keyword-Reference) documents every keyword
+- [Built-in Functions](Built-in-Functions) documents `New`, `Sizeof`, `IsA`, and the other compiler functions
+- [Classes](Classes) documents objects

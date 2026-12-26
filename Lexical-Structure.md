@@ -1,10 +1,10 @@
 # Lexical Structure
 
-## Statements
+## Statements and blocks
 
-A statement ends at a newline or at `;`. Blank lines are ignored. Consecutive end-of-line markers collapse.
+A statement ends at a newline or at `;`. Blank lines are ignored.
 
-Inside `(` and `[`, `;` is a separator. `For` uses that rule:
+Inside `(` and `[`, `;` separates `For` clauses:
 
 ```text
 For (UInt_64 i = 0; i < 10; ++i)
@@ -13,56 +13,81 @@ For (UInt_64 i = 0; i < 10; ++i)
 }
 ```
 
+Function, method, class, interface, struct, enum, and namespace bodies open with `{` on the line after the header.
+
 ## Comments
 
 ```text
 // line comment
 
-/* block
-   comment */
+/* block comment */
 ```
-
-Braces and quotes inside comments are ignored by the parser.
 
 ## Identifiers
 
 An identifier starts with a letter or `_` and continues with letters, digits, or `_`.
 
-Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive. An identifier that matches one of those names only by letter case is rejected:
+These spellings are reserved and case-sensitive:
+
+- Every keyword on [Keyword Reference](Keyword-Reference)
+- Every primitive on [Types](Types)
+- `True`, `False`, `Null`, `this`
+
+A name that matches one of those spellings only by letter case is rejected.
+
+`Alias` is a keyword only as the first token of a line.
+
+## Numbers
+
+| Form | Example |
+| --- | --- |
+| Decimal integer | `42` |
+| Hexadecimal integer | `0x10`, `0X10` |
+| Binary integer | `0b1010`, `0B1010` |
+| Float | `1.5`, `4.0` |
+
+A leading `-` is unary negation, so `-1.5` is negation of `1.5`.
+
+## Characters
 
 ```text
-'return' is not valid; the keyword is 'Return'.
-'uint_64' is not valid; the primitive is 'UInt_64'.
-'true' is not valid; use 'True'.
+'A'
+'\n'
+'\t'
+'\r'
+'\0'
+'\\'
+'\''
 ```
 
-`Alias` is a declaration keyword only when it is the first token of a line. Elsewhere, `Alias` is an identifier.
+A character literal is an integer value. A literal longer than one character is an error.
 
-## Keywords
+## Strings
 
-`If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Return`, `Break`, `Continue`, `Defer`, `Const`, `Class`, `Interface`, `Struct`, `Prot`, `Priv`, `Static`, `Virt`, `New`, `Del`, `DelArr`, `Enum`, `Namespace`, `Syscall`, `Extern`, `IsA`, `TypeOf`, `Sizeof`, `FnAddr`, `DataAddr`, `Mv`, `Alias`.
+```text
+"hello"
+""
+"{ ok }"
+```
 
-`Pub` is rejected. Declarations are public unless marked `Priv` or `Prot`.
+A string literal has type `Char_8 *`. Escapes: `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\{`, `\}`. Any other escaped character is kept as that character.
 
-## Literals
-
-Integer literals may be decimal, hexadecimal, or binary: `42`, `0x10`, `0b1010`.
-
-Floating-point literals contain a decimal point: `1.5`, `4.0`. A leading `-` is unary negation.
-
-A character literal is one character in single quotes: `'A'`, `'\n'`, `'\0'`. In expressions it is an integer value. A literal longer than one character is an error.
-
-A string literal is written in double quotes. It has type `Char_8 *`. Recognized escapes are `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\{`, and `\}`. Any other escaped character is kept as that character.
-
-`True` and `False` are boolean literals. `Null` is the null pointer literal. `this` is the instance pointer inside a method, constructor, or destructor.
+String literals used as values are stored in `.data`. A `Char_8` array initialized from a string copies those bytes, including a trailing NUL.
 
 ## Punctuation
 
-`::` qualifies namespace, enum, nested namespace, static-method, and base-method names.
+| Token | Use |
+| --- | --- |
+| `::` | Namespace, enum, static method, base method |
+| `.` | Member of an object or indexed class element |
+| `->` | Member of a pointer |
+| `[]` | Indexing |
+| `()` | Calls, conditions, grouping |
+| `{}` | Blocks and initializers |
+| `,` | Lists |
+| `:` | Inheritance, `Case`, range-for, ternary |
 
-`.` and `->` access class and struct members. An indexed class element uses `.` for fields, as in `items[i].value`.
-
-## Directives
+## Directive
 
 ```text
 #include "unit.arc"

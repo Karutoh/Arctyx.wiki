@@ -8,7 +8,7 @@
 ArctyxTools [options] [-o output] [library ...] <input>
 ```
 
-Flags come **before** the input path. Compiled libraries are listed before the source. `-o` names the output. A positional output after the source is still accepted.
+Flags come before the input path. Compiled libraries are listed before the source. `-o` names the output. A positional output after the source is still accepted.
 
 With no arguments, the tool compiles `../Main.arc` to `Main`.
 
@@ -17,7 +17,7 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 | Option | Meaning |
 | --- | --- |
 | `--arch x64` or `--arch aarch64` | Target architecture. Default is the host architecture. |
-| `--target linux`, `--target windows`, or `--target macos` | Target OS. Default is the host OS. Accepted aliases include `win`, `win64`, `mac`, `darwin`, and `osx`. |
+| `--target linux`, `--target windows`, or `--target macos` | Target OS. Default is the host OS. Accepted aliases include `win`, `win64`, `windows-x86_64`, `mac`, `darwin`, `osx`, and `macos-x86_64`. |
 | `--heap <path>` | Heap unit loaded for executables and shared libraries. Filename tags apply. A relative path is resolved from the source file. Omit this flag to load `Heap` from the Arctyx root next to `ArctyxTools`. |
 | `--entry <path>` | Project entry source. A relative path is resolved from the project file. |
 | `--executable` | Write an executable. Overrides a project `kind`. |
@@ -30,11 +30,11 @@ With no arguments, the tool compiles `../Main.arc` to `Main`.
 | `--gui` | Windows GUI subsystem. Overrides project `gui=0`. |
 | `--console` | Windows console subsystem. Overrides project `gui=1`. |
 
-A library file may also appear as an input before the source. Relative library inputs are resolved from the current directory.
+A library file may also appear as an input before the source. Relative library inputs on the command line are resolved from the current directory.
 
 ## Project files
 
-`<input>` may end in `.arctyx`. The project file is a list of `key=value` lines. Blank lines and lines that start with `#` are ignored.
+`<input>` may end in `.arctyx`. The project file is a list of `key=value` lines. Blank lines and lines that start with `#` are ignored. Keys are matched without regard to letter case.
 
 | Key | Meaning |
 | --- | --- |
@@ -44,7 +44,7 @@ A library file may also appear as an input before the source. Relative library i
 | `arch` | Target architecture. |
 | `target` | Target OS. |
 | `mode` | `debug` enables debug information. `release` omits debug information. |
-| `kind` | `executable`, `library`, or `shared`. Default is an executable. |
+| `kind` | `executable` or `exe`, `library` or `static`, or `shared`. Default is an executable. |
 | `gui` | `1`, `true`, `yes`, or `gui` selects the Windows GUI subsystem. |
 | `heap` | Heap unit relative to the project file. |
 | `library` | Compiled library to link against. Repeat the key for each library. |

@@ -1,10 +1,10 @@
 # Memory and Heap
 
-Arctyx uses manual allocation. `New` asks the heap unit for storage. `Del` and `DelArr` return that storage.
+## Heap unit contract
 
-## Heap unit
+Executables and shared libraries load a heap unit. `--library` skips it.
 
-The compiler loads a heap unit for executables and shared libraries. The shipped units are `Heap_*.arc`. That unit must define:
+The unit defines:
 
 ```text
 UInt_64 OperatorNew(UInt_64 size)
@@ -12,56 +12,39 @@ Void OperatorDelete(UInt_64 ptr)
 Void OperatorDeleteArray(UInt_64 ptr)
 ```
 
-The compiler looks up `ehs::Heap::OperatorNew`, `Heap::OperatorNew`, or `OperatorNew`, and the same pattern for the delete operators.
+The compiler looks up `ehs::Heap::OperatorNew`, `ehs::Heap::OperatorDelete`, and `ehs::Heap::OperatorDeleteArray` first, then the unqualified names. The shipped heap units declare those functions inside `Namespace ehs` and `Namespace Heap`.
 
-`--heap` selects the unit. Filename tags apply. A relative heap path is resolved from the source file. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`, or from that folder's parent when the tool sits in a `build` directory.
+`--heap` selects the unit. Filename tags apply. A relative path resolves from the source file. If omitted, the compiler loads `Heap` next to `ArctyxTools`, or from the parent folder when the tool sits in `build`.
 
-Library mode (`--library`) skips the heap unit.
+Shipped units: `Heap_Windows.arc`, `Heap_X64_Linux.arc`, `Heap_AARCH64_Linux.arc`, `Heap_X64_MacOS.arc`, `Heap_AARCH64_MacOS.arc`.
 
-If `OperatorNew` is missing, compilation fails with `Heap OperatorNew not found.`
+## Allocation
 
-Allocation sizes passed to `OperatorNew` are rounded up to a multiple of 16. A requested size of 0 becomes 1 before that rounding.
+See [Built-in Functions](Built-in-Functions) for every `New` form.
 
-## New
+The compiler rounds the requested size up to a multiple of 16. Size 0 becomes 1 first. Heap arrays include an 8-byte count cookie in front of the first element. The returned pointer names the first element. `name.Length` reads that cookie.
 
-```text
-UInt_64 *n = New UInt_64
-UInt_64 *z = New UInt_64(1)
-UInt_8 *buf = New UInt_8[4]
-UInt_8 *filled = New UInt_8[] = {1, 2, 3}
-Box *box = New Box()
-Box *made = New Box(4)
-Box *items = New Box[3]
-```
+## Release
 
-`New Type` allocates one object. `New Type(value)` allocates a primitive and stores the initializer. `New Class(...)` allocates a class, writes the vptr, and runs the matching constructor. `New Class(args)` is a full expression.
+See [Built-in Functions](Built-in-Functions) for `Del` and `DelArr`.
 
-`New Class[count]` allocates eight extra bytes, stores the element count, default-constructs each element, and writes each element's vptr. The returned pointer names the first element. `items[i].value` accesses a field of that element.
+`Del` of a class pointer runs the vtable destructor, then `OperatorDelete`. `DelArr` of a primitive array subtracts the cookie and then calls `OperatorDeleteArray`. `DelArr` of a class array destroys elements last to first, then `OperatorDeleteArray` with the original allocation address. `DelArr` of `Null` is a no-op.
 
-Heap arrays created with `New` expose `ptr.Length` as the element count.
-
-## Del and DelArr
+Neither keyword clears the pointer.
 
 ```text
-Del n
-Del box
-DelArr buf
-DelArr this->data
 Defer Del box
+Defer DelArr items
 ```
 
-`Del` of a class pointer calls the destructor from the object's vtable, then calls `OperatorDelete`. `Animal *p = New Dog()` therefore runs `Dog`'s destructor.
+## Stack
 
-`DelArr` of a primitive array calls `OperatorDeleteArray` with the pointer `New` returned. `DelArr` of a class array reads the count cookie, destroys elements from last to first through each element's vtable, then calls `OperatorDeleteArray` with the original allocation address. `DelArr` of `Null` is a no-op.
+Locals, parameters, and local arrays live on the stack. Class locals are destroyed at scope end. Stack class arrays default-construct each element. `items[i].field` accesses an element field. `items.Length` is the element count.
 
-The operand is a local pointer, or an instance pointer field named directly or as `this->field`. `Del` and `DelArr` do not clear the pointer.
+## Globals
 
-## Stack and globals
+Globals live in `.data` for the life of the program.
 
-Locals, parameters, and local arrays live on the stack for the lifetime of the function. A class local is destroyed when its scope ends or when `Return` leaves the function. Stack arrays of classes default-construct each element.
+## Failure
 
-Globals live in `.data` for the lifetime of the program.
-
-## Allocator policy
-
-The language does not prescribe the allocator algorithm. The heap unit implements the operators for the target OS. Allocation failure is reported by whatever value that unit returns, typically 0.
+The heap unit reports allocation failure with its own return value, typically 0. The language does not prescribe the allocator algorithm.

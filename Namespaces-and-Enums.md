@@ -28,7 +28,13 @@ Math::Detail::Scale(3)
 ehs::Console::Write(text, len)
 ```
 
-A bare call such as `Add(1, 2)` from `Main` is rejected when `Add` belongs to a namespace. Inside `Math`, a function may call `Add` by the short name.
+A bare call such as `Add(1, 2)` from `Main` is rejected when `Add` belongs to a namespace:
+
+```text
+Function 'Add' requires a namespace, as in Math::Add.
+```
+
+Inside `Math`, a function may call `Add` by the short name. A nested namespace may call names from its enclosing namespace.
 
 The same identifier and parameter list may appear in two namespaces. The callee then names the namespace.
 
@@ -51,7 +57,9 @@ Enum Color
 UInt_64 c = Color::Green
 ```
 
-Enum members are `UInt_64` constants. The first member is `0` unless it has an initializer. Each following member is the previous value plus one, unless it has its own initializer.
+The body brace may be on the same line as the header or on the next line.
+
+Enum members are `UInt_64` constants. The first member is `0` unless it has an initializer. Each following member is the previous value plus one, unless it has its own integer initializer.
 
 | Member | Value |
 | --- | --- |
@@ -60,3 +68,5 @@ Enum members are `UInt_64` constants. The first member is `0` unless it has an i
 | `Color::Blue` | 6 |
 
 Access uses `::`. Enum constants are compile-time values. They behave like `Const` integers. A `Switch` `Case` may name an enum member.
+
+Enum names are type names. An enum may be declared inside a namespace. The qualified name is then `Ns::Color::Green`.

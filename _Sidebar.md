@@ -15,6 +15,8 @@
 
 - [Language Overview](Language-Overview)
 - [Lexical Structure](Lexical-Structure)
+- [Keyword Reference](Keyword-Reference)
+- [Built-in Functions](Built-in-Functions)
 - [Types](Types)
 - [Variables, Pointers, and Arrays](Variables-Pointers-and-Arrays)
 - [Operators and Expressions](Operators-and-Expressions)

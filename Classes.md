@@ -1,6 +1,6 @@
 # Classes
 
-Inheritance, `Virt`, and interfaces are on [Inheritance and Interfaces](Inheritance-and-Interfaces).
+Inheritance and interfaces are on [Inheritance and Interfaces](Inheritance-and-Interfaces).
 
 ## Declaration
 
@@ -8,133 +8,134 @@ Inheritance, `Virt`, and interfaces are on [Inheritance and Interfaces](Inherita
 Class Box
 {
 	UInt_64 value
+	Priv UInt_64 secret
+	Static UInt_64 count
+	Const UInt_64 tag
+
+	Box()
+	{
+		count = count + 1
+	}
 
 	Box(UInt_64 v)
 	{
 		this->value = v
+		this->tag = v
 	}
 
-	UInt_64 Get()
+	~Box()
+	{
+		this->value = 0
+	}
+
+	UInt_64 Get() Const
 	{
 		Return this->value
+	}
+
+	Void Set(UInt_64 v)
+	{
+		this->value = v
+	}
+
+	Static UInt_64 Count()
+	{
+		Return count
 	}
 }
 ```
 
-The class header is followed by `{` on the next line. Members, constructors, destructors, methods, operator overloads, and conversion operators live in the class body.
+The body may contain fields, constructors, one destructor, methods, operator overloads, and conversion operators.
 
-A class declared inside a namespace is named with that namespace path in the symbol table. Source code may use the short name when the lookup is unambiguous.
+## Layout
 
-## Object layout
+A class object begins with an 8-byte vptr. Fields follow, aligned to their size.
 
-A class object begins with an 8-byte vptr. Vtable slot 0 holds the type id used by `IsA` and `TypeOf`. Slot 1 holds the destructor. Later slots hold `Virt` methods, operators, and conversions. Fields follow the vptr, aligned to their size.
+| Vtable slot | Contents |
+| --- | --- |
+| 0 | type id |
+| 1 | destructor, or 0 |
+| 2+ | `Virt` methods, operators, and conversions |
 
-Each compiled image owns its vtables. A shared-library consumer does not import another image's vtable.
+Each compiled image owns its vtables.
 
-## Construction
+## Creating objects
 
 ```text
 Box local(4)
 Box empty
 Box alsoEmpty()
+Box copy = local
 Box *heap = New Box(4)
 Box g(4)
+Inner items[2]
+Inner *heapItems = New Inner[2]
 ```
 
-`Box empty` and `Box empty()` both call the default constructor. The compiler zeros the object, stores the vptr, and calls the matching constructor. `New Box(...)` allocates the class size first.
+`Box empty` and `Box empty()` call the default constructor. Construction zeros the object, stores the vptr, default-constructs embedded class members, then calls the matching constructor.
 
-A file-scope class object is constructed at startup. Embedded class members are default-constructed with the enclosing object.
-
-If no constructor matches the arguments, compilation fails with `No matching constructor for Box.`
-
-`this` is a pointer to the object. Fields are written as `this->field` or, inside the class, by the field name.
+A file-scope class object is constructed before `Main`.
 
 ## Constructors
 
-A constructor has the class name and a parameter list. Overloads are distinguished by parameter types and by `Mv`.
+A constructor has the class name and a parameter list. Overloads differ by parameter types and by `Mv`.
 
 ```text
 Box()
-{
-}
-
 Box(UInt_64 v)
-{
-	this->value = v
-}
-
+Box(Box &src)
 Box(Mv Box &src)
-{
-	this->value = src.value
-	src.value = 0
-}
 ```
 
-A derived constructor calls the parent by name when the parent constructor needs arguments:
+No matching constructor is an error. Constructors cannot be `Const`. If a derived class declares no constructor and the parent chain has one, the compiler generates an implicit default constructor that calls the parent default constructor.
+
+A derived constructor may call the parent:
 
 ```text
 Dog(UInt_64 v)
 {
 	Animal(v)
-	this->loyal = True
 }
 ```
 
-If the parent has a constructor that takes no parameters, the derived constructor may omit the parent call. If the parent requires arguments, the derived constructor must call `Parent(...)`. A constructor may call the parent at most once.
+If the parent can be default-constructed, the call may be omitted. If the parent requires arguments, the call is required. The parent may be called at most once.
 
-Constructors cannot be `Const`.
+`this` is a pointer to the object.
 
 ## Destructors
 
 ```text
 ~Box()
-{
-	this->value = 0
-}
 ```
 
-A destructor is named `~` followed by the class name. It takes no parameters. A class has at most one destructor. Destructors cannot be `Const`.
+Takes no parameters. At most one per class. Cannot be `Const`.
 
-The compiler calls the destructor when a stack object leaves its scope, when `Return` leaves the function, and when `Del` releases a heap object. Locals are destroyed in reverse order of construction. After the destructor body, class-typed fields are destroyed, then the base destructor runs.
+Called when a stack object leaves scope, when `Return` leaves the function, and when `Del` or `DelArr` releases a heap class object or class array. Locals are destroyed in reverse construction order. After the destructor body, class-typed fields are destroyed, then the base destructor runs.
 
-A derived class that needs destruction and defines no destructor still runs field and base destructors. `Del` of a class pointer loads the destructor from the object's vtable, so a base pointer runs the derived destructor.
+`Del` of a class pointer uses the vtable destructor, so a base pointer runs the derived destructor.
 
-Assignment destroys the destination object before the new value is written, unless the class defines an assignment operator. A moved-from object is still destroyed.
-
-Pointer fields are not released automatically. The destructor may call `Del` or `DelArr` on those fields.
+If the class needs destruction and defines no assignment operator, assignment destroys the destination first and then copies or moves the source. A class needs destruction when it has a destructor, a parent that needs destruction, or a class-typed field that needs destruction. A moved-from object is still destroyed. Pointer fields are released only if the destructor does so.
 
 ## Methods
 
-```text
-UInt_64 Get() Const
-{
-	Return this->value
-}
+Instance methods receive `this`. `Get() Const` may be called on a `Const` object.
 
-Static UInt_64 Count()
-{
-	Return count
-}
-```
+`Static` methods have no `this` and are called as `Box::Count()`. Dotted static calls are rejected.
 
-An instance method receives `this`. A method marked `Const` may be called on a `Const` object and cannot modify `this`.
+Methods overload by parameter types. A call needs an object unless the method is `Static`.
 
-A `Static` method has no `this`. Call it as `Box::Count()`. Inside the class, `Count()` still works. `Box.Count()`, `box.Count()`, and `box->Count()` are rejected.
+## Fields and access
 
-Methods may be overloaded by parameter types. Two methods with the same name and the same parameters are rejected. A method call needs an object, except for `Static` methods called as `Class::Method()`.
+Fields are public by default. `Priv` and `Prot` restrict access. An instance `Const` field may be set in a constructor.
 
-## Heap and stack
+## Heap arrays of classes
 
 ```text
-Box *heap = New Box(4)
-heap->Get()
-Del heap
-
-Box stack(4)
-stack.Get()
+Item *items = New Item[3]
+items[0].value = 7
+items[1].Get()
+DelArr items
 ```
-
-`New Box[n]` allocates a class array, writes a count cookie, and default-constructs each element. `items[i].value` reads or writes an indexed class element. `DelArr` destroys those elements from last to first through each element's vtable.
 
 ## Class values
 
@@ -143,6 +144,7 @@ Buf a(4)
 Buf b(Mv a)
 Buf c = Make(7)
 c = Make(9)
+c = a
 ```
 
-A class object can be initialized from another object, from `Mv`, or from a function that returns the class. See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).
+See [Move, Copy, and Operator Overloads](Move-Copy-and-Operators).

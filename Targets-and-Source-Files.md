@@ -52,7 +52,7 @@ A request that already includes a tag is loaded as written. That tagged name mus
 
 ## OS path segments
 
-A path that contains a `/linux/`, `/windows/`, or `/macos/` segment is treated as OS-specific. That unit must match `--target`.
+A path that contains a `/linux/`, `/windows/`, `/macos/`, or `/darwin/` segment is treated as OS-specific. That unit must match `--target`.
 
 ## Cross compiling notes
 

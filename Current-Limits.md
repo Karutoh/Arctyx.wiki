@@ -9,7 +9,7 @@ This page records behavior that is implemented only in part, or that is left to 
 - Shifts are unchecked.
 - Null dereference is unchecked.
 - Uninitialized scalar locals keep whatever bits the storage already holds.
-- A pointer used after `Del` or `DelArr` is an ordinary dangling access.
+- A pointer used after `Del` or `DelArr` is an ordinary dangling access. Neither keyword clears the pointer.
 
 ## Const
 
@@ -18,11 +18,11 @@ This page records behavior that is implemented only in part, or that is left to 
 
 ## Static visibility
 
-File-scope and namespace-scope `Static` symbols are hidden from native shared-library exports. A consumer of a static `.arclib` can still call those symbols.
+File-scope and namespace-scope `Static` symbols are hidden from native shared-library exports. A consumer of a static `.arclib` can still call those symbols. Class `Static` members remain exported from shared libraries.
 
 ## Structs
 
-`Class` is the complete object model. `Struct` groups fields. Member access on structs is less complete than on classes.
+`Class` is the complete object model. `Struct` groups fields. A struct has no vptr, constructor, destructor, method, inheritance, `IsA`, or operator overload. Member access on structs is less complete than on classes.
 
 ## Source form
 
@@ -35,12 +35,19 @@ Conversion operators apply to a named class local or `this`. A temporary class v
 
 ## Inheritance
 
-A class may inherit one class and any number of interfaces.
+A class may inherit one class and any number of interfaces. Extra class parents are rejected. A class parent, when present, is written first in the parent list.
+
+## Heap forms
+
+- `Type *name = New Type(value)` stores the primitive initializer. A full-expression `New Type(...)` for a primitive allocates without that store.
+- Heap array brace initializers are a declaration form: `Type *name = New Type[] = { ... }`.
+- Heap array brace initializers require a primitive element type.
 
 ## Interop and errors
 
 - `Extern` follows the C ABI of the target and returns one value.
 - There is no exception system. Errors are return values or process exit codes.
+- `Syscall` is accepted for `--target macos`, but Darwin does not provide a stable syscall ABI.
 
 ## Shared libraries
 
@@ -50,7 +57,6 @@ Each image owns the vtables of the classes it instantiates. A consumer does not 
 
 - Windows AArch64 PE images load at the preferred image base.
 - Small Windows PE images keep `.data` at RVA `0x5000`. Larger images place `.data` after `.rdata`.
-- macOS images use a fixed data base.
 - Darwin does not provide a stable syscall ABI. Use `Extern` with `/usr/lib/libSystem.B.dylib` on macOS.
 
 ## Tooling

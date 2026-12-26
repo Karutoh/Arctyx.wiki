@@ -26,7 +26,7 @@ A project build copies the `Heap_*.arc` units into the build directory.
 
 ## Build outputs
 
-Linux:
+Single-config Linux and macOS builds write the tool into the build root:
 
 ```text
 build/ArctyxTools
@@ -37,7 +37,7 @@ build/plugins/languages/libArctyxLang.so
 build/Heap_*.arc
 ```
 
-Windows MSVC builds with a Visual Studio generator place the executable, compiler library, and plugins under `build/Release` or `build/Debug`. CLion Ninja builds write those files into the CLion build directory, with plugins in `<build>/plugins`. Heap units are copied into the build directory. macOS uses `libArctyx.dylib` and `.dylib` plugins.
+Windows MSVC builds with a Visual Studio generator place the executable, compiler library, and plugins under `build/Release` or `build/Debug`. CLion Ninja builds write those files into the CLion build directory, with plugins in `<build>/plugins`. Heap units are copied into the CMake binary directory. macOS uses `libArctyx.dylib` and `.dylib` plugins. Windows uses `ArctyxTools.exe`, `Arctyx.dll`, and `.dll` plugins.
 
 Plugins must sit next to `ArctyxTools`:
 

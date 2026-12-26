@@ -1,7 +1,5 @@
 # Structs
 
-A struct groups fields:
-
 ```text
 Struct Point
 {
@@ -9,13 +7,19 @@ Struct Point
 	UInt_64 y
 }
 
+Struct Packed
+{
+	Priv UInt_64 secret
+	Prot UInt_64 guarded
+}
+
 Point p
 p.x = 3
-p.y = 4
+Point *ptr = ...
 ```
 
-The struct header is followed by `{` on the next line. Field layout follows size alignment. Structs do not receive a class vptr, constructors, destructors, methods, inheritance, `IsA`, or operator overloads.
+A struct groups fields. The body brace is on the next line. Fields follow size alignment. A struct has no vptr, constructor, destructor, method, inheritance, `IsA`, or operator overload.
 
-`Priv` and `Prot` may be written on struct members. `Prot` is valid only on class or struct members.
+`Priv` members are visible inside the struct. `Prot` members are visible inside the struct. File-scope `Prot` is rejected.
 
-Prefer `Class` when the type needs behavior. Struct member access is narrower than class member access. See [Current Limits](Current-Limits).
+Use `Class` when the type needs behavior. Struct member access is narrower than class member access. See [Current Limits](Current-Limits).

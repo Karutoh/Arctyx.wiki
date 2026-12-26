@@ -1,6 +1,6 @@
 # Templates and Aliases
 
-## Class templates
+## Class template
 
 ```text
 Class Box<T>
@@ -19,14 +19,13 @@ Class Box<T>
 }
 
 Box<UInt_64> n(4)
-Box<UInt_8> b(3)
 ```
 
-A use such as `Box<UInt_64>` instantiates the template. The generated class is mangled as `Box$UInt_64`. Nested instantiations include further `$` names, as in `Str$Char_8` and `Vector$Str$Char_8`. Each distinct argument list produces its own type.
+`Box<UInt_64>` instantiates the template. The generated type is `Box$UInt_64`. Nested instantiations continue the mangling: `Vector$Str$Char_8`.
 
 Struct templates use the same parameter syntax.
 
-## Value parameters
+## Value parameter
 
 ```text
 Class Slot<UInt_64 N>
@@ -40,9 +39,9 @@ Class Slot<UInt_64 N>
 Slot<7> slot
 ```
 
-A template parameter may be a type name or a value parameter written `Type Name`. `Slot<7>` and `Slot<8>` are distinct types.
+A parameter written as two names, such as `UInt_64 N`, is a value parameter. The body uses the name `N`. `Slot<7>` and `Slot<8>` are distinct types.
 
-## Function templates
+## Function template
 
 ```text
 T Max<T>(T a, T b)
@@ -53,40 +52,43 @@ T Max<T>(T a, T b)
 }
 
 UInt_64 m = Max<UInt_64>(3, 8)
+UInt_64 n = Max<UInt_64>(5)
 ```
 
-The call supplies the type arguments. Function templates may share a name when their parameter lists differ.
+The call supplies the type arguments. Function templates may overload by parameter list.
 
-## Rules
+## Instantiation rules
 
-- The parameter list is written in angle brackets.
-- The template must have a body.
-- A class or struct template name may be defined once in a compilation.
-- The argument count must match the parameter count.
-- Nested instantiations such as `Box<Slot<UInt_64>>` are accepted when the argument types are known.
-
-Template source is kept so a later use can instantiate a new argument list.
+- Parameters are written in `<>`
+- The template needs a body
+- A class or struct template name is defined once
+- Argument count must match parameter count
+- Nested instantiations are accepted when argument types are known
+- Conversion operators substitute template parameters the same way methods do
 
 ## Libraries
 
-A `--library` or `--shared` build stores template source in the library. A consumer that links that unit can instantiate the template with its own type arguments.
+`--library` and `--shared` store template source. A consumer can instantiate those templates with its own type arguments.
 
-## Alias
+## `Alias`
 
 ```text
 Alias Box64 = Box<UInt_64>
+Alias Box8 = Box<UInt_8>
+
 Box64 n(4)
 ```
 
-`Alias` names a class template instantiation. The required form is `Alias Name = Template<Args>`. `Box64` and `Box<UInt_64>` are the same type.
+Required form: `Alias Name = Template<Args>`.
 
-Restrictions:
+Rejected:
 
-- The right-hand side must be a class template instance.
-- `Alias Byte = UInt_8` is rejected.
-- An ordinary class cannot be aliased.
-- The alias must be declared in the same source file as the template that owns it.
-- A consumer cannot declare an alias for a template that came from a library. Declare that alias in the library, next to the template.
-- An alias name cannot collide with an existing alias or template.
+- `Alias Byte = UInt_8`
+- alias of an ordinary class
+- alias in a different file from the template
+- consumer alias of a library template
+- alias name that collides with an existing alias or template
 
-`Alias` is a declaration keyword at the start of a line. In any other position it is an ordinary identifier.
+A library publishes aliases next to the templates that own them. A consumer may use an exported alias.
+
+`Alias` is a keyword only as the first token of a line.

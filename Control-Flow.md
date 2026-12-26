@@ -1,8 +1,6 @@
 # Control Flow
 
-Keywords are case-sensitive.
-
-## If, Elif, Else
+## `If`, `Elif`, `Else`
 
 ```text
 If (n == 1)
@@ -17,21 +15,25 @@ Else
 {
 	Return 0
 }
+
+If (n == 0)
+	Return 1
 ```
 
-The condition is written in parentheses. The body may be a braced block or a single following statement. `Elif` and `Else` attach to the preceding `If` or `Elif`.
+The condition is parenthesized. The body may be a block or one following statement. `Elif` and `Else` attach to the preceding `If` or `Elif`.
 
-## While
+## `While`
 
 ```text
-UInt_64 i = 0
 While (i < 3)
 {
 	++i
 }
 ```
 
-## For
+## `For`
+
+Three-clause form:
 
 ```text
 For (UInt_64 i = 0; i < 10; ++i)
@@ -44,9 +46,9 @@ For (UInt_64 i = 0; i < 10; ++i)
 }
 ```
 
-A `For` header has initializer, condition, and step, separated by `;`. Any clause may be empty if the two separators remain.
+Any clause may be empty if both `;` separators remain. `Continue` runs the step clause before the next condition check.
 
-Range-for walks a stack array or a heap array created with `New`:
+Range form:
 
 ```text
 For (UInt_64 n : nums)
@@ -56,16 +58,18 @@ For (Inner it : items)
 	itemSum = itemSum + it.value
 ```
 
-The form is `For (Type name : array)`. A primitive element is a copy. A class element is a pointer-like binding, so `it.value` reads that element.
+The source must be a stack array or a heap array created with `New`. A primitive element is copied. A class element is a pointer-like binding.
 
-## Switch
+## `Switch`, `Case`, `Default`
 
 ```text
 Switch (kind)
 {
-	Case Color::Red:
+	Case 1:
+		Return 10
+	Case 'A':
 		Return 1
-	Case 2:
+	Case Color::Green:
 		hits = hits + 1
 		Break
 	Default:
@@ -73,28 +77,41 @@ Switch (kind)
 }
 ```
 
-`Switch` needs a condition in parentheses and a braced body. A `Case` value is a constant integer, character, or enum value. Duplicate `Case` values are rejected.
+Rules:
 
-A matching `Case` runs. `Default` runs when no `Case` matches. A `Case` falls through unless `Break` leaves the `Switch`. `Break` inside a `Switch` leaves that `Switch`. `Continue` still targets the enclosing loop.
+- The condition is parenthesized
+- The body is braced
+- `Case` needs a constant integer, character, or enum value
+- Duplicate `Case` values are rejected
+- `Default` takes no value
+- At most one `Default`
+- Statements must follow a `Case` or `Default`
+- Arms fall through unless `Break` leaves the `Switch`
+- `Break` inside a `Switch` leaves that `Switch`
+- `Continue` still targets the enclosing loop
 
-Statements inside a `Switch` must follow a `Case` or `Default`. `Default` takes no value. A `Switch` may have at most one `Default`.
+## `Break` and `Continue`
 
-## Break and Continue
+`Break` leaves the nearest `While`, `For`, or `Switch`. `Continue` skips to the next loop iteration. `Continue` outside a loop is an error. `Break` outside a loop or `Switch` is an error.
 
-`Break` leaves the nearest `While`, `For`, or `Switch`. `Continue` skips to the next loop iteration. In a `For` loop, `Continue` runs the step clause before the next condition check.
-
-## Defer
+## `Defer`
 
 ```text
-Box *box = New Box(4)
+Defer Mark(1)
 Defer Del box
 ```
 
-`Defer` records one statement and runs it when the current scope ends, including an early `Return`, `Break`, or `Continue`. Several `Defer` statements in the same scope run in reverse order. Stack class objects of that scope are destroyed after those deferred statements.
+`Defer` records one statement. When the scope ends, deferred statements run in reverse order, then class locals of that scope are destroyed. This happens on ordinary scope exit and on `Return`, `Break`, and `Continue`.
 
-`Defer` is valid only inside a function. It cannot nest inside another `Defer`. The deferred statement cannot be `If`, `While`, `For`, `Switch`, `Return`, `Break`, `Continue`, or another `Defer`.
+A nested block runs its own `Defer` statements when that block ends.
 
-## Return
+Rejected forms:
+
+- `Defer` outside a function
+- `Defer` inside another `Defer`
+- `Defer` of `If`, `While`, `For`, `Switch`, `Return`, `Break`, `Continue`, or `Defer`
+
+## `Return`
 
 ```text
 Return
@@ -102,4 +119,16 @@ Return 0
 Return a, b
 ```
 
-`Return` with no value is for `Void` functions. One value is the ordinary result. Several values match a multi-return signature. `Return` runs the current scope's `Defer` statements, then destroys remaining class locals.
+`Return` runs deferred statements, destroys remaining class locals, and leaves the function. The return count must match the function signature.
+
+## Blocks
+
+```text
+If (True)
+{
+	Box local(1)
+	Defer Mark(2)
+}
+```
+
+A braced block is a scope. Class locals constructed in that block are destroyed when the block ends.
