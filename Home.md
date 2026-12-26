@@ -33,7 +33,6 @@ This wiki documents the toolchain and every language construct the compiler acce
 - [References](References)
 - [Operators and Expressions](Operators-and-Expressions)
 - [Control Flow](Control-Flow)
-- [Defer](Defer)
 - [Functions](Functions)
 - [Classes](Classes)
 - [Inheritance and Interfaces](Inheritance-and-Interfaces)

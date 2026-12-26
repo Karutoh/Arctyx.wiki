@@ -76,7 +76,7 @@ Defer Del box
 Defer Mark(1)
 ```
 
-Runs one statement when the current scope ends. Several `Defer` statements in one scope run in reverse order, then class locals are destroyed. See [Defer](Defer).
+Runs one statement when the current scope ends. Several `Defer` statements in one scope run in reverse order, then class locals are destroyed. See [Memory and Heap](Memory-and-Heap#defer).
 
 ### `Return`
 

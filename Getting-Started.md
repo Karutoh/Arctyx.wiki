@@ -87,5 +87,5 @@ See [Compiler Usage](Compiler-Usage).
 - [Keyword Reference](Keyword-Reference) documents every keyword
 - [Built-in Functions](Built-in-Functions) documents `New`, `Sizeof`, `IsA`, and the other compiler functions
 - [References](References) documents `T &` locals, parameters, and returns
-- [Defer](Defer) documents deferred cleanup
+- [Memory and Heap](Memory-and-Heap) documents `New`, `Del`, `DelArr`, and `Defer`
 - [Classes](Classes) documents objects

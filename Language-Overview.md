@@ -48,7 +48,7 @@ See [Built-in Functions](Built-in-Functions).
 
 See [Keyword Reference](Keyword-Reference) for every keyword and its syntax.
 
-Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, [`Defer`](Defer), `Return`.
+Control flow: `If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, [`Defer`](Memory-and-Heap#defer), `Return`.
 
 Declarations: `Class`, `Interface`, `Struct`, `Enum`, `Namespace`, `Alias`, `Extern`, `Const`, `Static`, `Priv`, `Prot`, `Virt`.
 

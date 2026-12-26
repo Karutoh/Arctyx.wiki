@@ -105,7 +105,7 @@ Defer Del box
 
 A nested block runs its own `Defer` statements when that block ends.
 
-See [Defer](Defer) for reverse order, heap cleanup, loop `Continue`, and rejected forms.
+See [Memory and Heap](Memory-and-Heap#defer) for reverse order, heap cleanup, loop `Continue`, and rejected forms.
 
 ## `Return`
 

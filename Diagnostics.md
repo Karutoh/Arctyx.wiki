@@ -123,10 +123,10 @@ Language errors include the source file and line when that location is known, as
 | `Duplicate Case value.` | Two `Case` arms used the same value |
 | `Default does not take a value.` | `Default` was given a value |
 | `Switch already has a Default.` | Two `Default` arms were written |
-| `Defer cannot take that statement.` | `Defer` was applied to control flow. See [Defer](Defer) |
-| `Defer cannot nest inside another Defer.` | A `Defer` contained another `Defer`. See [Defer](Defer) |
-| `Defer is only valid inside a function.` | `Defer` appeared at file scope. See [Defer](Defer) |
-| `Defer needs a statement.` | `Defer` had no following statement. See [Defer](Defer) |
+| `Defer cannot take that statement.` | `Defer` was applied to control flow. See [Memory and Heap](Memory-and-Heap#defer) |
+| `Defer cannot nest inside another Defer.` | A `Defer` contained another `Defer`. See [Memory and Heap](Memory-and-Heap#defer) |
+| `Defer is only valid inside a function.` | `Defer` appeared at file scope. See [Memory and Heap](Memory-and-Heap#defer) |
+| `Defer needs a statement.` | `Defer` had no following statement. See [Memory and Heap](Memory-and-Heap#defer) |
 | `Range-for needs For (Type name : array).` | The range-for header was malformed |
 | `Range-for needs an array.` | The range-for source was not a stack or heap array |
 | `[] assignment needs a pointer or reference return from operator[].` | `obj[i] = v` used an `operator[]` that does not return a pointer or reference |

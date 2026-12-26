@@ -22,7 +22,6 @@
 - [References](References)
 - [Operators and Expressions](Operators-and-Expressions)
 - [Control Flow](Control-Flow)
-- [Defer](Defer)
 - [Functions](Functions)
 - [Classes](Classes)
 - [Inheritance and Interfaces](Inheritance-and-Interfaces)
