@@ -28,30 +28,35 @@ Braces and quotes inside comments are ignored by the parser.
 
 An identifier starts with a letter or `_` and continues with letters, digits, or `_`.
 
+An identifier that matches a keyword, primitive, `True`, `False`, `Null`, or `this` only by letter case is rejected. `Return` is a keyword; `return` is not a usable identifier.
+
 Primitive type names are case-sensitive: `UInt_64` is a type, `uint_64` is not.
 
 Keywords are case-sensitive: `Return` is a keyword, `return` and `RETURN` are identifiers.
 
-`True` and `False` are boolean literals. They are also case-insensitive.
+`True` and `False` are boolean literals. Their spelling is case-sensitive.
 
 `Null` is the null pointer literal. The spelling is case-sensitive.
+
+`this` is the instance pointer inside a method, constructor, or destructor. The spelling is case-sensitive.
 
 `Alias` is a declaration keyword only when it is the first token of a line. Elsewhere, `Alias` is an identifier.
 
 ## Keywords
 
-`If`, `Elif`, `Else`, `While`, `For`, `Return`, `Break`, `Continue`, `Const`, `Class`, `Struct`, `Prot`, `Priv`, `Static`, `New`, `Del`, `DelArr`, `Enum`, `Namespace`, `Syscall`, `Extern`, `IsA`, `TypeOf`, `FnAddr`, `DataAddr`, `Move`, `Alias`.
+`If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Return`, `Break`, `Continue`, `Defer`, `Const`, `Class`, `Interface`, `Struct`, `Prot`, `Priv`, `Static`, `Virt`, `New`, `Del`, `DelArr`, `Enum`, `Namespace`, `Syscall`, `Extern`, `IsA`, `TypeOf`, `Sizeof`, `FnAddr`, `DataAddr`, `Mv`, `Alias`.
 
 `Pub` is rejected. Declarations are public unless marked `Priv` or `Prot`.
 
 ## Numbers
 
-Integer literals are decimal digits:
+Integer literals may be decimal, hexadecimal, or binary:
 
 ```text
 0
 42
-4294967285
+0x10
+0b1010
 ```
 
 Floating-point literals contain a decimal point:
@@ -60,8 +65,6 @@ Floating-point literals contain a decimal point:
 1.5
 4.0
 ```
-
-Hexadecimal and binary prefixes are outside the current lexer.
 
 A leading `-` is a unary operator, so `-1.5` is negation of `1.5`.
 
@@ -79,7 +82,7 @@ A character literal is one character in single quotes:
 '\''
 ```
 
-A character literal longer than one character is an error.
+A character literal is an integer value in expressions. A character literal longer than one character is an error.
 
 ## Strings
 
@@ -106,19 +109,20 @@ Recognized escapes:
 
 Any other escaped character is kept as that character.
 
-String literals used as values are stored in `.data`. A `Char_8` array initialized from a string copies those bytes, including a trailing NUL when the initializer is a string.
+A string literal such as `"hi"` has type `Char_8 *`. String literals used as values are stored in `.data`. A `Char_8` array initialized from a string copies those bytes, including a trailing NUL when the initializer is a string.
 
 ## Scope punctuation
 
-`::` qualifies namespace, enum, nested namespace, and static-method names:
+`::` qualifies namespace, enum, nested namespace, static-method, and base-method names:
 
 ```text
 ehs::Console::Write
 Color::Green
 Box::Count
+Animal::Eat
 ```
 
-`.` and `->` access class and struct members.
+`.` and `->` access class and struct members. An indexed class element uses `.` for fields, as in `items[i].value`.
 
 ## Directives
 

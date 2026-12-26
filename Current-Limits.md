@@ -16,8 +16,9 @@ The compiler leaves these cases as ordinary machine operations:
 ## Const
 
 - `&constLocal` produces an address. A later store through that pointer can change the local.
-- `Const UInt_64 *p` freezes the pointer binding. The pointee can still be written through `*p`.
-- `Const Box *p` likewise freezes the pointer binding. Calls through `p` are not limited to `Const` methods.
+- `Const T *` freezes the pointee. Stores through that pointer are rejected.
+- `T * Const` freezes the pointer binding. The pointee can still be written.
+- A call that would pass a `Const` pointer to a mutable pointer parameter is rejected.
 
 ## Static visibility
 
@@ -29,9 +30,9 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 
 ## Lexical limits
 
-- Integer literals are decimal.
 - Primitive type names are case-sensitive.
 - Function, class, struct, and namespace bodies need `{` on the line after the header.
+- A reference argument must be an lvalue. A cast such as `(Char_8 *)raw` is not an lvalue.
 
 ## Target limits
 
@@ -42,13 +43,11 @@ File-scope and namespace-scope `Static` symbols are hidden from native shared-li
 
 ## Language surface still narrow
 
-- Templates take type parameters and instantiate on use. Value template parameters are absent.
 - Conversion operators apply to a named class local or `this`. A temporary class value is not converted.
-- Inheritance is single-parent.
-- `Del` runs the destructor of the pointer's class type. A base pointer does not select a derived destructor.
-- `New Class[n]` constructs each element and `DelArr` destroys them. Member access on an indexed element such as `items[i].value` is incomplete.
+- A class may inherit one class and any number of interfaces. A second class parent is rejected.
 - `Extern` follows the C ABI of the target and returns one value.
 - There is no exception system. Errors are return values or process exit codes.
+- Shared-library consumers keep their own vtables. Each image initializes the vtables of the classes it instantiates.
 
 ## Tooling
 

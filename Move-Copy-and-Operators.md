@@ -8,9 +8,11 @@ If a class has no user-defined move, assigning or initializing one object from a
 Pair t = s
 ```
 
+A copy constructor is a constructor whose parameter is the class type, a pointer to that class, or a reference to that class.
+
 ## Move constructors
 
-A move constructor takes `Move` and the class pointer. `Move` supplies the address of the source object. The constructor receives that address as a pointer and dereferences it:
+A move constructor takes `Mv` and a reference to the class. The required form is:
 
 ```text
 Class Buf
@@ -22,35 +24,37 @@ Class Buf
 		this->len = n
 	}
 
-	Buf(Move Buf *src)
+	Buf(Mv Buf &src)
 	{
-		this->len = src->len
-		src->len = 0
+		this->len = src.len
+		src.len = 0
 	}
 }
 
 Buf a(4)
-Buf b(Move a)
+Buf b(Mv a)
 ```
 
-After the move, `a` is left in the state the constructor wrote. The usual pattern zeros the source fields.
+`Mv` parameters are references. A pointer form such as `Mv Buf *src` is rejected with `Mv parameters are references. Write 'Mv Buf &name'.`
 
-`Move` in a constructor call is explicit:
+After the move, `a` is left in the state the constructor wrote. The usual pattern zeros the source fields. Members of the source use `.`, as in `src.len`.
+
+`Mv` in a constructor call is explicit:
 
 ```text
-Buf b(Move a)
+Buf b(Mv a)
 ```
 
 ## Move assignment
 
 ```text
-Void =(Move Buf *src)
+Void =(Mv Buf &src)
 {
-	this->len = src->len
-	src->len = 0
+	this->len = src.len
+	src.len = 0
 }
 
-c = Move b
+c = Mv b
 ```
 
 ## Implicit move
@@ -79,17 +83,17 @@ Cannot copy Buf; the class defines a move and no copy.
 Cannot copy-assign Buf; the class defines a move and no copy.
 ```
 
-Use `Move` for named objects, or add a copy constructor and copy assignment.
+Use `Mv` for named objects, or add a copy constructor and copy assignment.
 
 ## Default move
 
-`Buf z(Move y)` works even when the class has no move constructor. The compiler transfers the bytes and zeros the source.
+`Buf z(Mv y)` works even when the class has no move constructor. The compiler transfers the bytes and zeros the source.
 
 ## Operator overloads
 
 A class may overload these operators:
 
-`=`, `+`, `-`, `*`, `/`, `%`, `<`, `>`, `<=`, `>=`, `==`, `!=`, `&&`, `||`, `&`, `|`, `^`, `<<`, `>>`, `++`, `--`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`
+`=`, `+`, `-`, `*`, `/`, `%`, `<`, `>`, `<=`, `>=`, `==`, `!=`, `&&`, `||`, `&`, `|`, `^`, `<<`, `>>`, `++`, `--`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, `[]`
 
 ```text
 Class Buf
@@ -126,11 +130,15 @@ Void =(Buf *src)
 	...
 }
 
-Void =(Move Buf *src)
+Void =(Mv Buf &src)
 {
 	...
 }
 ```
+
+A load such as `bag[i]` calls `operator[]`. Assignment `bag[i] = v` stores through a pointer or reference returned by `operator[]`. A reference return is written `UInt_64 &[](UInt_64 i)`.
+
+Operators and conversion operators may be marked `Virt`. A derived class with the same operator and the same parameters overrides that slot. A call through a base pointer dispatches to the derived operator. A non-`Virt` operator binds to the static type of the pointer.
 
 ## Conversion operators
 
@@ -165,6 +173,8 @@ The same overload is used for an implicit conversion and for an explicit cast. A
 
 A derived class inherits conversions from its parent. A class may define one conversion for each destination type and pointer form.
 
+A conversion may be `Virt`. Dispatch through a base pointer uses the derived conversion.
+
 ## Overload selection
 
-A named right-hand object uses the copy operator when one exists. `Move` or a temporary uses the move operator. If only one assignment operator exists, the compiler uses the available match when the rules above allow it.
+A named right-hand object uses the copy operator when one exists. `Mv` or a temporary uses the move operator. If only one assignment operator exists, the compiler uses the available match when the rules above allow it.

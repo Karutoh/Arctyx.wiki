@@ -34,7 +34,7 @@ The same identifier and parameter list may appear in two namespaces. The callee 
 
 Namespace members use `::`. A dotted form such as `Math.Add` is rejected with `Namespace access uses '::', as in ehs::Console::Write.`
 
-Class and struct members use `.` and `->`. A class static method is called as `Box::Count()`.
+Class and struct members use `.` and `->`. A class static method is called as `Box::Count()`. A derived method can call a base implementation as `Animal::Eat()`. Enum members use `Color::Green`.
 
 `Main` must stay outside every namespace.
 
@@ -69,4 +69,4 @@ Access uses `::`:
 Color::Green
 ```
 
-Enum constants are compile-time values. They behave like `Const` integers.
+Enum constants are compile-time values. They behave like `Const` integers. A `Switch` `Case` may name an enum member.

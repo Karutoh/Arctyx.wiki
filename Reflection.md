@@ -1,6 +1,6 @@
 # Reflection
 
-Classes carry a type id in the first 8 bytes of each object. `IsA` and `TypeOf` read that word.
+Classes begin with an 8-byte vptr. Vtable slot 0 holds the type id. `IsA` and `TypeOf` load that vptr and then read the type id.
 
 ## IsA
 
@@ -19,7 +19,7 @@ Bool isBar = IsA(animal, Bar)
 Del dog
 ```
 
-The first argument must be a pointer local. The second argument is a known class name. An unknown type fails with `IsA: unknown type "..."`. An unknown pointer fails with `IsA: unknown pointer "..."`.
+A stack `Dog` still reports `IsA` for `Dog` and for `Animal` after the address is taken into a pointer. The first argument is a pointer local. The second argument is a known class name. An unknown type fails with `IsA: unknown type "..."`. An unknown pointer fails with `IsA: unknown pointer "..."`.
 
 ## TypeOf
 
@@ -27,7 +27,7 @@ The first argument must be a pointer local. The second argument is a known class
 UInt_64 id = TypeOf(dog)
 ```
 
-`TypeOf` returns the type id stored in the object. The value matches the class symbol id assigned during compilation.
+`TypeOf` returns the type id stored in the object's vtable. The value matches the class symbol id assigned during compilation.
 
 ## Upcast
 
@@ -38,10 +38,10 @@ Dog *dog = New Dog()
 Animal *animal = dog
 ```
 
-The object keeps the derived type id, so `IsA(animal, Dog)` remains `True`.
+The object keeps the derived vptr, so `IsA(animal, Dog)` remains `True`.
 
 A store that is not a valid upcast is rejected.
 
 ## Requirements
 
-Reflection applies to `Class` objects created by `New` or by stack construction. The constructor writes the type id before user code runs. Structs do not carry this type-id word.
+Reflection applies to `Class` objects created by `New` or by stack construction. Construction writes the vptr before user code runs. Structs do not carry a vptr.

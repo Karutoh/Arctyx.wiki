@@ -22,9 +22,27 @@ Box<UInt_64> n(4)
 Box<UInt_8> b(3)
 ```
 
-A use such as `Box<UInt_64>` instantiates the template. The generated class is mangled as `Box$UInt_64`. Each distinct argument list produces its own type. Conversion operators in a class template substitute `T` the same way as methods.
+A use such as `Box<UInt_64>` instantiates the template. The generated class is mangled as `Box$UInt_64`. Nested instantiations include further `$` names, as in `Str$Char_8` and `Vector$Str$Char_8`. Each distinct argument list produces its own type. Conversion operators in a class template substitute `T` the same way as methods.
 
 Struct templates use the same parameter syntax.
+
+## Value parameters
+
+A template parameter may be a type name or a value parameter written `Type Name`:
+
+```text
+Class Slot<UInt_64 N>
+{
+	UInt_64 Get()
+	{
+		Return N
+	}
+}
+
+Slot<7> slot
+```
+
+The instantiation writes the value into the generated type. `Slot<7>` and `Slot<8>` are distinct types.
 
 ## Function templates
 

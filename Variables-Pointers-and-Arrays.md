@@ -7,6 +7,7 @@ UInt_64 n = 4
 UInt_64 m
 Float_64 x = 1.5
 Bool ok = True
+UInt_64 &r = n
 ```
 
 A local may be declared with or without an initializer. Locals are scoped to the block that declares them. A later local with the same name in an outer block is a different slot.
@@ -16,6 +17,8 @@ Several locals of the same type may share a declaration:
 ```text
 UInt_8 test = 5, a = 2
 ```
+
+A reference local must be initialized from an lvalue.
 
 ## Globals
 
@@ -54,6 +57,8 @@ If (empty == Null)
 	Return
 ```
 
+`Const UInt_64 *p` may read `*p` and may be reassigned. `*p = 1` is rejected. `UInt_64 * Const p` may write through `*p` and cannot be reassigned.
+
 Member access on a pointer uses `->`. Member access on an object uses `.`:
 
 ```text
@@ -88,6 +93,26 @@ UInt_64 *words = New UInt_64[4]
 words[1] = 700
 ```
 
+An indexed class element uses `.` for fields:
+
+```text
+Inner items[2]
+items[0].value = 4
+Item *heapItems = New Item[3]
+heapItems[1].value = 11
+holder.items[0].value = 4
+```
+
+`name.Length` is the element count of a stack array or of a heap array created with `New`. `Sizeof(name)` of a stack array is the full array size.
+
+```text
+UInt_64 nums[3] = {1, 2, 3}
+If (nums.Length != 3)
+	Return 1
+If (Sizeof(nums) != 24)
+	Return 2
+```
+
 ## Address of a local for out-parameters
 
 ```text
@@ -103,6 +128,18 @@ UInt_64 Addr()
 	Fill(&x)
 	Return x
 }
+```
+
+A reference parameter receives an lvalue without `&`:
+
+```text
+Void Inc(UInt_64 &n)
+{
+	n = n + 1
+}
+
+UInt_64 x = 3
+Inc(x)
 ```
 
 ## Uninitialized storage

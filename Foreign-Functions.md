@@ -42,9 +42,13 @@ On x64 Linux the compiler places the number and arguments in the Linux syscall r
 
 ```text
 UInt_64 p = FnAddr(Add)
+UInt_64 fp = FnAddr(Twice)
+UInt_64 (*typed)(UInt_64 n) = FnAddr(Twice)
+fp(4)
+typed(5)
 ```
 
-`FnAddr(FunctionName)` yields the absolute address of an Arctyx function. This is used for callbacks that expect a raw function pointer.
+`FnAddr(FunctionName)` yields the absolute address of an Arctyx function. This is used for callbacks that expect a raw function pointer. The address may be stored in an integer local or in a typed function pointer and called. A typed function-pointer initializer must be `FnAddr(Func)`.
 
 ## DataAddr
 

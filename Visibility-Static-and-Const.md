@@ -8,9 +8,10 @@ Prot UInt_64 guarded
 Static UInt_64 count
 Const UInt_64 tag = 9
 Static Const UInt_64 id = 1
+Virt UInt_64 Eat()
 ```
 
-A declaration may combine `Static` or `Const` with `Priv` or `Prot`. `Priv` and `Prot` together is an error. Duplicate modifiers are an error.
+A declaration may combine `Static` or `Const` with `Priv` or `Prot`. `Priv` and `Prot` together is an error. Duplicate modifiers are an error. `Virt` marks an instance method. See [Classes](Classes).
 
 ## Public by default
 
@@ -146,6 +147,39 @@ After construction, `this->tag = 1` is rejected.
 
 A `Const` class object keeps that immutability after construction. Assignment of the object, assignment of a field, and a call to a method that is not `Const` are rejected.
 
+## Const pointers
+
+`Const T *` freezes the pointee. The pointer binding may change:
+
+```text
+UInt_64 a = 3
+UInt_64 b = 9
+Const UInt_64 *p = &a
+UInt_64 n = *p
+p = &b
+```
+
+A store through that pointer is rejected:
+
+```text
+Cannot write through Const 'p'.
+```
+
+`T * Const` freezes the pointer binding. The pointee may still be written:
+
+```text
+UInt_64 * Const q = &a
+*q = 4
+```
+
+`Const T * Const` freezes both. A parameter written `Const Char_8 *args` is a pointer to `Const` characters.
+
+A call that would pass a `Const` pointer to a mutable pointer parameter is rejected:
+
+```text
+Cannot pass Const pointer to mutable 'Name'.
+```
+
 ## Const methods
 
 A method marked `Const` may be called on a `Const` object. Inside that method, `this` is `Const`, so field writes and calls to non-`Const` methods are rejected.
@@ -190,4 +224,4 @@ Cannot call 'Set' on Const 'b'.
 UInt_8 Main(Const Char_8 *args)
 ```
 
-`Const` on a parameter prevents assignment to that parameter.
+`Const` on a parameter prevents assignment to that parameter. `Const T *` on a parameter also prevents stores through that pointer.

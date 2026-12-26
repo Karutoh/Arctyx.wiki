@@ -55,12 +55,28 @@ Language errors include the source file and line, as in `Main.arc:12: Cannot ass
 | `Pub is not a keyword. ...` | A declaration used `Pub`. |
 | `A declaration cannot be both Priv and Prot.` | Both visibility modifiers were written. |
 | `Prot is only valid on class or struct members.` | `Prot` appeared at file or namespace scope. |
+| `'name' is not valid; the keyword is '...'` | An identifier matched a keyword only by letter case. |
+| `'name' is not valid; the primitive is '...'` | A name matched a primitive only by letter case. |
+| `'name' is not valid; use 'True'.` | `true`, `false`, `null`, or `This` was written. |
 | `'name' is Priv.` / `'name' is Prot.` | Access check failed. |
 | `Cannot assign to Const 'name'.` | A const binding was written. |
+| `Cannot write through Const 'name'.` | A store used a `Const T *` pointer. |
+| `Cannot pass Const pointer to mutable 'Name'.` | A `Const` pointer was passed to a mutable pointer parameter. |
 | `Cannot call 'Method' on Const 'name'.` | A `Const` object called a method that is not `Const`. |
 | `Constructors cannot be Const.` | A constructor was marked `Const`. |
 | `Destructors cannot be Const.` | A destructor was marked `Const`. |
 | `Only instance methods can be marked Const.` | `Const` after `()` was written on a free function, `Static` method, or `Extern`. |
+| `Virt is only valid on instance methods.` | `Virt` was written on a free function, `Static` method, constructor, or destructor. |
+| `= Null is only valid on a Virt method.` | A non-virtual method used `= Null`. |
+| `Method 'Name' cannot be Virt because the inherited method is not Virt.` | A derived method marked `Virt` overrides a non-virtual base method. |
+| `Cannot call undefined Virt method 'Name'.` | A pure virtual method was called on a type that did not implement it. |
+| `Class 'T' is abstract.` | An abstract class was constructed. |
+| `Interface 'T' cannot be constructed.` | An interface was constructed. |
+| `Class 'T' can inherit one class; extra parents must be interfaces.` | A second class parent was written. |
+| `Constructor of 'Dog' must call 'Animal(...)'.` | The parent constructor requires arguments and the derived constructor omitted that call. |
+| `Mv parameters are references. Write 'Mv T &name'.` | A move parameter was written as a pointer or value. |
+| `Reference argument must be an lvalue.` | A reference parameter received a temporary or a cast. |
+| `Reference initializer must be an lvalue.` | A reference local was initialized from a non-lvalue. |
 | `Const 'name' needs an initializer.` | A const local was declared without a value. |
 | `Const 'name' needs a literal initializer.` | A const global was not given a literal. |
 | `No global entry function found. ...` | An executable has no global `Main`. |
@@ -71,11 +87,24 @@ Language errors include the source file and line, as in `Main.arc:12: Cannot ass
 | `Function Name is already defined with the same parameters.` | Two functions or methods share a name and a parameter list. |
 | `Template Name is already defined.` | A class or struct template name was defined twice. |
 | `Cannot copy T; the class defines a move and no copy.` | A named object was copied from a move-only class. |
+| `Cannot copy-assign T; the class defines a move and no copy.` | A named object was copy-assigned from a move-only class. |
 | `No matching constructor for T.` | Constructor arguments match no overload, including a default construction with no matching constructor that takes no parameters. |
 | `Multi-value assignment needs a function call on the right.` | The right-hand side is not a call. |
 | `Multi-value assignment count does not match Name` | Destination count differs from the return count. |
 | `Return value count does not match the function signature.` | `Return` count is wrong. |
-| `Break outside of loop.` / `Continue outside of loop.` | Loop control used outside a loop. |
+| `Break outside of loop or Switch.` | `Break` was used outside a loop or `Switch`. |
+| `Continue outside of loop.` | `Continue` was used outside a loop. |
+| `Switch needs a condition in parentheses.` | The `Switch` header omitted `(...)`. |
+| `Switch needs a braced body.` | The `Switch` body was not a block. |
+| `Case needs a constant integer, character, or enum value.` | A `Case` value was not a compile-time constant. |
+| `Duplicate Case value.` | Two `Case` arms used the same value. |
+| `Switch already has a Default.` | A second `Default` was written. |
+| `Defer cannot nest inside another Defer.` | A deferred statement contained `Defer`. |
+| `Defer cannot take that statement.` | `Defer` was applied to `If`, `While`, `For`, `Switch`, `Return`, `Break`, `Continue`, or another `Defer`. |
+| `Range-for needs For (Type name : array).` | The range-for header was malformed. |
+| `Range-for needs an array.` | The range-for source was not a stack or heap array. |
+| `[] assignment needs a pointer or reference return from operator[].` | `obj[i] = v` used an `operator[]` that does not return a pointer or reference. |
+| `Function-pointer initializer must be FnAddr(Func).` | A typed function pointer was initialized from something other than `FnAddr`. |
 | `Alias must be written as Alias Name = Template<Args>.` | Alias syntax is wrong. |
 | `Alias Name must name a class template instance.` | The alias target is not a class template instantiation. |
 | `Alias Name must be declared with the template that owns it.` | A consumer tried to alias a library template. |

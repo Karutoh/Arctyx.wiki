@@ -95,7 +95,7 @@ library=libs/math.arclib
 
 ### Static library (`--library`)
 
-Writes an `.arclib` containing code, data, symbol metadata, relocations, and template source. Library mode skips the heap unit. `Main` is optional.
+Writes an `.arclib` containing code, data, symbol metadata, relocations, and template source. Current libraries use format version 6. Library mode skips the heap unit. `Main` is optional.
 
 ### Shared library (`--shared`)
 

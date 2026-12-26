@@ -12,7 +12,7 @@ Struct Point
 
 The struct header is followed by `{` on the next line.
 
-Structs do not receive the class type-id word. Field layout follows size alignment.
+Structs do not receive a class vptr. Field layout follows size alignment.
 
 `Priv` and `Prot` may be written on struct members. `Prot` is valid only on class or struct members.
 

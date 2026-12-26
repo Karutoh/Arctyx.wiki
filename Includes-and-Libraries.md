@@ -51,7 +51,7 @@ An `.arclib` stores:
 - relocations
 - template source, when the library defined templates
 
-Current libraries are written as format version 5. The reader still accepts versions 1 through 4.
+Current libraries are written as format version 6. Version 6 records whether a parameter is a reference and whether a pointer parameter freezes the pointee. The reader still accepts versions 1 through 5.
 
 Consumers can instantiate templates that the library stored, using the type arguments of the consumer.
 
@@ -60,6 +60,8 @@ Consumers can instantiate templates that the library stored, using the type argu
 A shared library written by `--shared` contains native code plus an Arctyx metadata section. Linking `math.so` reads that metadata so the consumer can call exported Arctyx functions, construct exported classes, and instantiate exported templates.
 
 Place the shared library where the consumer can load it at runtime, according to the target OS.
+
+Each image owns its vtables and `$vtable_init`. A consumer does not import a shared library's `Class.$vtable`, `$vtable_init`, or `$vtables_ready`. Objects constructed inside the library keep the library vtable. Objects a consumer instantiates use the consumer vtable.
 
 Shared libraries hide:
 

@@ -55,7 +55,9 @@ The call selects the matching parameter list. The same name with the same parame
 Function Add is already defined with the same parameters.
 ```
 
-The same identifier and parameters may appear in different namespaces or classes. The callee then names the namespace or class.
+The compiler mangles a function or method name with its parameter types, so overloads are distinct symbols. The same identifier and parameters may appear in different namespaces or classes. The callee then names the namespace or class.
+
+A derived class may declare a method with a new parameter list. That is a new overload. To override a base method, the derived method must use the same name and the same parameters. `Virt` on the base method selects dynamic dispatch.
 
 ## Parameters
 
@@ -65,17 +67,40 @@ UInt_64 Sum(UInt_64 a, UInt_64 b, UInt_64 *out)
 	*out = a + b
 	Return a + b
 }
+
+UInt_64 Inc(UInt_64 &n)
+{
+	n = n + 1
+	Return n
+}
+
+UInt_64 Add(UInt_64 a, UInt_64 b = 5)
+{
+	Return a + b
+}
 ```
 
-Parameters may be primitives, pointers, class types, or `Move` sources. `Const` may precede a parameter type.
+Parameters may be primitives, pointers, references, class types, or `Mv` sources. `Const` may precede a parameter type. `Const T *` freezes the pointee of a pointer parameter. `T * Const` freezes that pointer parameter.
+
+A reference parameter receives the address of an lvalue. Uses of the name read or write the referred object. A reference argument that is not an lvalue is rejected:
+
+```text
+Reference argument must be an lvalue.
+```
+
+A trailing parameter may have a default, as in `Add(UInt_64 a, UInt_64 b = 5)`. A call must supply every required argument and may omit only trailing defaults. Extra arguments are rejected.
+
+`Mv` parameters must be references, as in `Buf(Mv Buf &src)`.
 
 Arguments past the register limit are passed on the stack. Methods and constructors also receive `this`.
 
 ## Return values
 
-A function returns one type, a pointer, `Void`, a class object, or several values.
+A function returns one type, a pointer, a reference, `Void`, a class object, or several values.
 
 Class returns use a hidden result object. The caller receives the constructed value.
+
+A reference return is written `UInt_64 &At(UInt_64 i)`. The returned value must be an lvalue.
 
 ## Multiple return values
 
@@ -143,9 +168,13 @@ Calls may nest. Arguments are evaluated and spilled so later argument evaluation
 
 ```text
 UInt_64 addr = FnAddr(Add)
+UInt_64 fp = FnAddr(Twice)
+UInt_64 (*typed)(UInt_64 n) = FnAddr(Twice)
+fp(4)
+typed(5)
 ```
 
-`FnAddr` yields the absolute address of a function. See [Foreign Functions](Foreign-Functions).
+`FnAddr` yields the absolute address of a function. That address may be stored in an integer local or in a typed function pointer and called. A typed function-pointer initializer must be `FnAddr(Func)`. See [Foreign Functions](Foreign-Functions).
 
 ## Visibility
 
