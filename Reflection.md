@@ -19,7 +19,7 @@ Bool isBar = IsA(animal, Bar)
 Del dog
 ```
 
-A stack `Dog` still reports `IsA` for `Dog` and for `Animal` after the address is taken into a pointer. The first argument is a pointer local. The second argument is a known class name. An unknown type fails with `IsA: unknown type "..."`. An unknown pointer fails with `IsA: unknown pointer "..."`.
+The first argument is a pointer local. The second argument is a known class name. An unknown type fails with `IsA: unknown type "..."`. An unknown pointer fails with `IsA: unknown pointer "..."`.
 
 ## TypeOf
 
@@ -31,17 +31,13 @@ UInt_64 id = TypeOf(dog)
 
 ## Upcast
 
-A derived pointer may initialize a parent pointer:
-
 ```text
 Dog *dog = New Dog()
 Animal *animal = dog
 ```
 
-The object keeps the derived vptr, so `IsA(animal, Dog)` remains `True`.
-
-A store that is not a valid upcast is rejected.
+The object keeps the derived vptr, so `IsA(animal, Dog)` remains `True`. A store that is not a valid upcast is rejected.
 
 ## Requirements
 
-Reflection applies to `Class` objects created by `New` or by stack construction. Construction writes the vptr before user code runs. Structs do not carry a vptr.
+Reflection applies to `Class` objects. Construction writes the vptr before user code runs. Structs do not carry a vptr.

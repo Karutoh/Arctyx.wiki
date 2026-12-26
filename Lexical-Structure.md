@@ -4,7 +4,7 @@
 
 A statement ends at a newline or at `;`. Blank lines are ignored. Consecutive end-of-line markers collapse.
 
-Inside `(` and `[`, `;` is a separator. `For` uses that rule for its three clauses:
+Inside `(` and `[`, `;` is a separator. `For` uses that rule:
 
 ```text
 For (UInt_64 i = 0; i < 10; ++i)
@@ -28,17 +28,13 @@ Braces and quotes inside comments are ignored by the parser.
 
 An identifier starts with a letter or `_` and continues with letters, digits, or `_`.
 
-An identifier that matches a keyword, primitive, `True`, `False`, `Null`, or `this` only by letter case is rejected. `Return` is a keyword; `return` is not a usable identifier.
+Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive. An identifier that matches one of those names only by letter case is rejected:
 
-Primitive type names are case-sensitive: `UInt_64` is a type, `uint_64` is not.
-
-Keywords are case-sensitive: `Return` is a keyword, `return` and `RETURN` are identifiers.
-
-`True` and `False` are boolean literals. Their spelling is case-sensitive.
-
-`Null` is the null pointer literal. The spelling is case-sensitive.
-
-`this` is the instance pointer inside a method, constructor, or destructor. The spelling is case-sensitive.
+```text
+'return' is not valid; the keyword is 'Return'.
+'uint_64' is not valid; the primitive is 'UInt_64'.
+'true' is not valid; use 'True'.
+```
 
 `Alias` is a declaration keyword only when it is the first token of a line. Elsewhere, `Alias` is an identifier.
 
@@ -48,79 +44,21 @@ Keywords are case-sensitive: `Return` is a keyword, `return` and `RETURN` are id
 
 `Pub` is rejected. Declarations are public unless marked `Priv` or `Prot`.
 
-## Numbers
+## Literals
 
-Integer literals may be decimal, hexadecimal, or binary:
+Integer literals may be decimal, hexadecimal, or binary: `42`, `0x10`, `0b1010`.
 
-```text
-0
-42
-0x10
-0b1010
-```
+Floating-point literals contain a decimal point: `1.5`, `4.0`. A leading `-` is unary negation.
 
-Floating-point literals contain a decimal point:
+A character literal is one character in single quotes: `'A'`, `'\n'`, `'\0'`. In expressions it is an integer value. A literal longer than one character is an error.
 
-```text
-1.5
-4.0
-```
+A string literal is written in double quotes. It has type `Char_8 *`. Recognized escapes are `\n`, `\t`, `\r`, `\0`, `\\`, `\"`, `\'`, `\{`, and `\}`. Any other escaped character is kept as that character.
 
-A leading `-` is a unary operator, so `-1.5` is negation of `1.5`.
+`True` and `False` are boolean literals. `Null` is the null pointer literal. `this` is the instance pointer inside a method, constructor, or destructor.
 
-## Characters
+## Punctuation
 
-A character literal is one character in single quotes:
-
-```text
-'A'
-'\n'
-'\t'
-'\r'
-'\0'
-'\\'
-'\''
-```
-
-A character literal is an integer value in expressions. A character literal longer than one character is an error.
-
-## Strings
-
-A string literal is written in double quotes:
-
-```text
-"hello"
-""
-"{ ok }"
-```
-
-Recognized escapes:
-
-| Escape | Value |
-| --- | --- |
-| `\n` | newline |
-| `\t` | tab |
-| `\r` | carriage return |
-| `\0` | NUL |
-| `\\` | backslash |
-| `\"` | quote |
-| `\'` | apostrophe |
-| `\{` `\}` | brace |
-
-Any other escaped character is kept as that character.
-
-A string literal such as `"hi"` has type `Char_8 *`. String literals used as values are stored in `.data`. A `Char_8` array initialized from a string copies those bytes, including a trailing NUL when the initializer is a string.
-
-## Scope punctuation
-
-`::` qualifies namespace, enum, nested namespace, static-method, and base-method names:
-
-```text
-ehs::Console::Write
-Color::Green
-Box::Count
-Animal::Eat
-```
+`::` qualifies namespace, enum, nested namespace, static-method, and base-method names.
 
 `.` and `->` access class and struct members. An indexed class element uses `.` for fields, as in `items[i].value`.
 

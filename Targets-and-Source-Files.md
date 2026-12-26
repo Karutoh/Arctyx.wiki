@@ -26,13 +26,7 @@ Request an untagged `.arc` path. The compiler looks for the first existing file 
 3. `Name_X64.arc` (architecture only)
 4. `Name.arc` (untagged base)
 
-The same rule applies to `#include` paths, to `--heap`, and to the default `Heap` unit loaded when `--heap` is omitted.
-
-```text
-#include "Unit.arc"
-```
-
-For `--arch x64 --target linux`, that include prefers `Unit_X64_Linux.arc`, then `Unit_Linux.arc`, then `Unit_X64.arc`, then `Unit.arc`.
+The same rule applies to `#include` paths, to `--heap`, and to the default `Heap` unit.
 
 Recognized tags, matched case-insensitively at the end of the stem:
 
@@ -52,16 +46,7 @@ Recognized tags, matched case-insensitively at the end of the stem:
 
 ## Tagged file plus base file
 
-When a tagged file is selected, the compiler parses that file first. Symbols the tagged file does not declare are then taken from the untagged base file, if the base file exists.
-
-Example:
-
-```text
-Unit.arc
-Unit_X64_Linux.arc
-```
-
-`Unit_X64_Linux.arc` can override some functions. Remaining functions still come from `Unit.arc`.
+When a tagged file is selected, the compiler parses that file first. Symbols the tagged file does not declare are then taken from the untagged base file, if the base file exists. A tagged file can override some functions. Remaining functions still come from the base file.
 
 A request that already includes a tag is loaded as written. That tagged name must match `--arch` and `--target`.
 

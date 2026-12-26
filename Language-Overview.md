@@ -1,82 +1,56 @@
 # Language Overview
 
-Arctyx is a compiled systems language with classes, pointers, templates, and manual heap allocation.
+Arctyx is a compiled systems language with classes, pointers, templates, and manual heap allocation. The generated program is native code for the selected architecture and OS.
 
-## Source files
+## Source
 
-Source files use the `.arc` extension. A program is a set of declarations: functions, classes, structs, enums, namespaces, globals, and directives. An `.arctyx` project file names the entry source and the build settings. See [Compiler Usage](Compiler-Usage).
+A program is a set of declarations in `.arc` files: functions, classes, interfaces, structs, enums, namespaces, globals, and `#include` directives. An `.arctyx` project file names the entry source and the build settings.
 
-## Entry point
+Declarations are public by default. `Priv` and `Prot` restrict access. `Pub` is rejected.
 
-An executable starts at a global function named `Main`:
+Bodies open with `{` on the line after the header.
 
-```text
-UInt_8 Main()
-{
-	Return 0
-}
-```
+## Entry
 
-or:
+An executable starts at a global `Main` function. `Main` may take no parameters or `Const Char_8 *args`. The integer it returns is the process exit code. `Main` must sit outside every namespace.
 
-```text
-UInt_8 Main(Const Char_8 *args)
-{
-	Return 0
-}
-```
+## Values
 
-`Main` must be declared outside any namespace. The value it returns is the process exit code.
+| Kind | Written as |
+| --- | --- |
+| Primitive | `UInt_64`, `Float_32`, `Bool`, ... |
+| Pointer | `T *` |
+| Const pointee | `Const T *` |
+| Const binding | `T * Const` |
+| Reference | `T &` |
+| Null pointer | `Null` |
+| Array | `T name[N]` or `New T[N]` |
+| Class object | `Box local(4)` or `New Box(4)` |
 
-## Declarations
+Keywords, primitive names, `True`, `False`, `Null`, and `this` are case-sensitive.
 
-Declarations are public by default. Mark a declaration `Priv` or `Prot` to restrict access. `Pub` is rejected.
+## Behavior
 
-Function, method, class, struct, and namespace bodies open with `{` on the line after the header:
+- [Control Flow](Control-Flow): `If`, `While`, `For`, `Switch`, `Defer`, `Return`
+- [Functions](Functions): overloads, references, defaults, multiple returns
+- [Classes](Classes): constructors, destructors, methods
+- [Inheritance and Interfaces](Inheritance-and-Interfaces): one class parent, interfaces, `Virt`
+- [Move, Copy, and Operator Overloads](Move-Copy-and-Operators): `Mv`, operators, conversions
+- [Templates and Aliases](Templates-and-Aliases): `Box<T>`, `Slot<UInt_64 N>`, `Alias`
+- [Memory and Heap](Memory-and-Heap): `New`, `Del`, `DelArr`
 
-```text
-UInt_64 Add(UInt_64 a, UInt_64 b)
-{
-	Return a + b
-}
-```
+## Qualification
 
-A function header must end with `)`. The body brace belongs on the following line.
-
-## Values and memory
-
-- Primitives have fixed widths.
-- Pointers are written `T *`. `Const T *` freezes the pointee. `T * Const` freezes the pointer binding.
-- `Null` is the null pointer literal.
-- `Type &name` is a reference.
-- Local arrays live on the stack.
-- `New` allocates from the heap unit.
-- `Del` and `DelArr` release heap objects.
-
-See [Memory and Heap](Memory-and-Heap).
-
-## Control flow
-
-`If`, `Elif`, `Else`, `While`, `For`, `Switch`, `Case`, `Default`, `Break`, `Continue`, `Defer`, and `Return` are the control-flow keywords. Keywords are case-sensitive, so `If` is a keyword and `if` is an identifier.
-
-## Types with behavior
-
-- `Class` supports methods, constructors, destructors, inheritance, virtual dispatch, reflection, operator overloads, and conversion operators.
-- `Interface` declares an abstract type whose methods are `Virt ... = Null`.
-- `Struct` groups fields.
-- `Enum` defines named `UInt_64` constants.
-- Templates generate classes, structs, and functions for concrete type arguments. A template parameter may be a type or a value, as in `Slot<UInt_64 N>`.
-- `Alias` names a class template instantiation.
-- Namespace members use `::`, as in `ehs::Console::Write`. Class and struct members use `.` and `->`. A static method is called as `Box::Count()`. A derived method can call a base implementation as `Animal::Eat()`. Enum members use `Color::Green`.
+- Namespace members use `::`, as in `ehs::Console::Write`
+- Class and struct members use `.` and `->`
+- A static method is called as `Box::Count()`
+- A derived method can call a base implementation as `Animal::Eat()`
+- Enum members use `Color::Green`
 
 ## Interop
 
-- `Extern` declares a C ABI function from a native library.
-- `Syscall` issues a kernel call on Linux. macOS programs call system libraries through `Extern`.
-- `FnAddr` and `DataAddr` produce absolute addresses. A function address may be stored and called.
+`Extern` calls a C ABI function. `Syscall` issues a Linux kernel call. `FnAddr` and `DataAddr` produce absolute addresses. See [Foreign Functions](Foreign-Functions).
 
-## What the language leaves to the machine
+## Machine behavior
 
-Arctyx lets the CPU perform wrapping signed arithmetic, out-of-range indexing, shifts, and null dereference as the hardware does. Bounds checks and overflow traps are omitted so the generated code stays close to the instruction stream.
-
-See [Current Limits](Current-Limits) for features that are still incomplete.
+Signed overflow wraps. Indexing, shifts, and null dereference are unchecked. See [Current Limits](Current-Limits).

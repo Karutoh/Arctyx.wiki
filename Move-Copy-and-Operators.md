@@ -10,9 +10,9 @@ Pair t = s
 
 A copy constructor is a constructor whose parameter is the class type, a pointer to that class, or a reference to that class.
 
-## Move constructors
+## Move
 
-A move constructor takes `Mv` and a reference to the class. The required form is:
+`Mv` marks a move source. A move parameter is a reference:
 
 ```text
 Class Buf
@@ -29,120 +29,59 @@ Class Buf
 		this->len = src.len
 		src.len = 0
 	}
+
+	Void =(Mv Buf &src)
+	{
+		this->len = src.len
+		src.len = 0
+	}
 }
 
 Buf a(4)
 Buf b(Mv a)
+b = Mv a
 ```
 
-`Mv` parameters are references. A pointer form such as `Mv Buf *src` is rejected with `Mv parameters are references. Write 'Mv Buf &name'.`
+A pointer form such as `Mv Buf *src` is rejected with `Mv parameters are references. Write 'Mv Buf &name'.` Members of the source use `.`, as in `src.len`.
 
-After the move, `a` is left in the state the constructor wrote. The usual pattern zeros the source fields. Members of the source use `.`, as in `src.len`.
+The compiler also moves when it can prove the source is a temporary: returning a class object, or assigning from a call. If the class has no user move, the compiler moves by copying the bytes and zeroing the source.
 
-`Mv` in a constructor call is explicit:
+`Buf z(Mv y)` works even when the class has no move constructor.
 
-```text
-Buf b(Mv a)
-```
-
-## Move assignment
-
-```text
-Void =(Mv Buf &src)
-{
-	this->len = src.len
-	src.len = 0
-}
-
-c = Mv b
-```
-
-## Implicit move
-
-The compiler moves when it can prove the source is a temporary:
-
-```text
-Buf Make(UInt_64 n)
-{
-	Buf t(n)
-	Return t
-}
-
-Buf d = Make(7)
-d = Make(9)
-```
-
-Returning a class object and assigning from a call both use move when a move constructor or move assignment exists. If the class has no user move, the compiler moves by copying the bytes and zeroing the source.
-
-## Copy after a user move
-
-If a class defines a move and defines no copy constructor or copy assignment, copying a named object is an error:
+If a class defines a move and defines no copy, copying a named object is an error:
 
 ```text
 Cannot copy Buf; the class defines a move and no copy.
 Cannot copy-assign Buf; the class defines a move and no copy.
 ```
 
-Use `Mv` for named objects, or add a copy constructor and copy assignment.
-
-## Default move
-
-`Buf z(Mv y)` works even when the class has no move constructor. The compiler transfers the bytes and zeros the source.
+A moved-from object is still destroyed.
 
 ## Operator overloads
 
-A class may overload these operators:
+A class may overload:
 
 `=`, `+`, `-`, `*`, `/`, `%`, `<`, `>`, `<=`, `>=`, `==`, `!=`, `&&`, `||`, `&`, `|`, `^`, `<<`, `>>`, `++`, `--`, `+=`, `-=`, `*=`, `/=`, `%=`, `&=`, `|=`, `^=`, `<<=`, `>>=`, `[]`
 
 ```text
-Class Buf
+UInt_64 +(Buf *other)
 {
-	UInt_64 Len()
-	{
-		Return this->len
-	}
-
-	UInt_64 +(Buf *other)
-	{
-		Return this->len + other->len
-	}
-
-	Bool ==(Buf *other)
-	{
-		If (this->len == other->len)
-			Return True
-		Return False
-	}
+	Return this->len + other->len
 }
 
 If (c + d == 13)
 	Return 0
 ```
 
-The method name is the operator. The left operand is `this`. The right operand is the parameter, typically a pointer to the other object.
+The method name is the operator. The left operand is `this`. The right operand is typically a pointer to the other object.
 
-Assignment may be overloaded in both copy and move form:
-
-```text
-Void =(Buf *src)
-{
-	...
-}
-
-Void =(Mv Buf &src)
-{
-	...
-}
-```
+Assignment may be overloaded in copy and move form. A named right-hand object uses the copy operator when one exists. `Mv` or a temporary uses the move operator.
 
 A load such as `bag[i]` calls `operator[]`. Assignment `bag[i] = v` stores through a pointer or reference returned by `operator[]`. A reference return is written `UInt_64 &[](UInt_64 i)`.
 
-Operators and conversion operators may be marked `Virt`. A derived class with the same operator and the same parameters overrides that slot. A call through a base pointer dispatches to the derived operator. A non-`Virt` operator binds to the static type of the pointer.
+Operators may be marked `Virt`. A derived class with the same operator and the same parameters overrides that slot. Dispatch through a base pointer follows the object's vtable. Pointer arithmetic on a class pointer moves the pointer; write `*p + b` to invoke the class operator.
 
 ## Conversion operators
-
-A class may convert to another type with a cast overload. The destination type is the operator name, followed by empty `()`. The operator returns the converted value.
 
 ```text
 Class Text
@@ -167,14 +106,8 @@ UInt_64 n = t
 UInt_64 m = (UInt_64)t
 ```
 
-The same overload is used for an implicit conversion and for an explicit cast. An implicit conversion applies when a class object or `this` is used where the destination type is expected: a function argument, a local initializer, an assignment, or a `Return`. A C-style cast such as `(UInt_64)t` or `(Const Char_8 *)t` uses that overload as well.
+The destination type is the operator name, followed by empty `()`. The same overload is used for an implicit conversion and for an explicit cast. An implicit conversion applies when a named class local or `this` is used where the destination type is expected.
 
-`Const` on the destination is part of the written type. After `Const` is stripped, `Const Char_8 *` matches a `Char_8 *` destination. To let a `Const` object convert, mark the operator `Const` after `()`: `Const Char_8 *() Const`.
+`Const` on the destination is part of the written type. After `Const` is stripped, `Const Char_8 *` matches a `Char_8 *` destination. Mark the operator `Const` after `()` to convert a `Const` object: `Const Char_8 *() Const`.
 
-A derived class inherits conversions from its parent. A class may define one conversion for each destination type and pointer form.
-
-A conversion may be `Virt`. Dispatch through a base pointer uses the derived conversion.
-
-## Overload selection
-
-A named right-hand object uses the copy operator when one exists. `Mv` or a temporary uses the move operator. If only one assignment operator exists, the compiler uses the available match when the rules above allow it.
+A class may define one conversion for each destination type and pointer form. A derived class inherits conversions from its parent. A conversion may be `Virt`.

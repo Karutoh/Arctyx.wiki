@@ -12,15 +12,13 @@ After compilation, ArctyxTools links the unit. The linker is built into the same
 
 Linux executables without `Extern` imports are freestanding ELF images. They use syscalls for process exit after `Main` returns.
 
-Windows executables call `Main`, then `ExitProcess` with the returned code. Default Windows executables use the console subsystem with a detached allocation policy, so Command Prompt waits and launching the program does not create a console window. `--gui` selects the GUI subsystem. Shared libraries keep the console subsystem. See [Compiler Usage](Compiler-Usage).
+Windows executables call `Main`, then `ExitProcess` with the returned code. Default Windows executables use the console subsystem with a detached allocation policy. `--gui` selects the GUI subsystem. Shared libraries keep the console subsystem.
 
 macOS executables call `Main`, then `exit` from `/usr/lib/libSystem.B.dylib`.
 
 Linux and macOS executables are marked runnable after linking. macOS outputs linked on a Mac host are also ad-hoc signed.
 
 ## Shared libraries
-
-`--shared` writes:
 
 | Target | Output |
 | --- | --- |
@@ -47,19 +45,17 @@ AArch64 Windows PE files patch absolute addresses as `MOVZ`/`MOVK` sequences. Th
 
 ## Fixed data addresses
 
-Generated code uses a platform data base:
-
 | Target | Data base |
 | --- | --- |
 | Linux | `0x402000` plus any linked library data |
 | Windows | `0x140005000` plus any linked library data |
 | macOS | `0x100002000` plus any linked library data |
 
-Small Windows PE images keep `.data` at RVA `0x5000`. If `.text` and `.rdata` grow past that RVA, the linker places `.data` on the next section page and patches absolute data addresses to the final VA. `.rdata` is sized so the section RVAs stay adjacent, which the Windows loader requires.
+Small Windows PE images keep `.data` at RVA `0x5000`. If `.text` and `.rdata` grow past that RVA, the linker places `.data` on the next section page and patches absolute data addresses to the final VA.
 
 ## Debug information
 
-`-g` / `--debug` adds DWARF sections. `--release` omits them, even when a project file has `mode=debug`:
+`-g` / `--debug` adds DWARF sections. `--release` omits them:
 
 - `.debug_abbrev`
 - `.debug_info`

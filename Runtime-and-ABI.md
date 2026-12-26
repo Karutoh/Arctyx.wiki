@@ -39,14 +39,14 @@ Used by `--arch aarch64` on Linux, Windows, and macOS.
 
 ## Hidden arguments
 
-- Instance methods and constructors receive `this` as an argument.
+- Instance methods and constructors receive `this`.
 - A function that returns a class object receives a hidden result pointer.
 - Multi-return values beyond the register set are written through a hidden buffer.
 - A reference parameter is passed as the address of the referred object.
 
 ## Class objects
 
-A class object begins with an 8-byte vptr. Each image stores a vtable named `Class.$vtable`:
+A class object begins with an 8-byte vptr. Each image stores a vtable for the classes it instantiates:
 
 | Slot | Contents |
 | --- | --- |
@@ -54,9 +54,9 @@ A class object begins with an 8-byte vptr. Each image stores a vtable named `Cla
 | 1 | destructor, or 0 when the class needs no destructor |
 | 2 and later | `Virt` methods, operators, and conversions |
 
-`$vtable_init` fills those slots before user code uses the class. Each executable or shared library owns the vtables of the classes it instantiates. A consumer does not import another image's `Class.$vtable`, `$vtable_init`, or `$vtables_ready`.
+Each executable or shared library initializes its own vtables before user code uses those classes. A consumer does not import another image's vtables. Objects constructed inside a shared library keep the library vtable. Objects a consumer instantiates use the consumer vtable.
 
-A `Virt` call loads the object's vptr, loads the method slot, and calls that address. `Del` of a class pointer loads slot 1.
+A `Virt` call loads the object's vptr, loads the method slot, and calls that address. `Del` of a class pointer loads slot 1 and skips the call when the slot is 0.
 
 ## Process start and exit
 
@@ -71,7 +71,7 @@ Windows executables use the console subsystem by default, with a detached alloca
 
 ## Heap calls
 
-`New` calls `OperatorNew` with the rounded size in the first argument register. `Del` of a class pointer runs the vtable destructor, then passes the object pointer to `OperatorDelete`. `DelArr` of a primitive array passes the pointer `New` returned. `DelArr` of a class array destroys each element through its vtable, then passes the original allocation address, which sits eight bytes before the first element.
+`New` calls `OperatorNew` with the rounded size. `Del` of a class pointer runs the vtable destructor, then passes the object pointer to `OperatorDelete`. `DelArr` of a primitive array passes the pointer `New` returned. `DelArr` of a class array destroys each element through its vtable, then passes the original allocation address, which sits eight bytes before the first element.
 
 ## Object format notes
 

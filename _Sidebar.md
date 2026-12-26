@@ -1,6 +1,7 @@
 **Arctyx**
 
 - [Home](Home)
+- [Getting Started](Getting-Started)
 
 **Toolchain**
 
@@ -20,6 +21,7 @@
 - [Control Flow](Control-Flow)
 - [Functions](Functions)
 - [Classes](Classes)
+- [Inheritance and Interfaces](Inheritance-and-Interfaces)
 - [Structs](Structs)
 - [Visibility, Static, and Const](Visibility-Static-and-Const)
 - [Memory and Heap](Memory-and-Heap)

@@ -13,25 +13,16 @@ Arctyx has one source-level directive: `#include`. Compiled libraries are linked
 
 Filename tags apply to the included name. See [Targets and Source Files](Targets-and-Source-Files).
 
-A file is included once. A second include of the same resolved path is ignored.
-
-The included unit may itself contain `#include` directives.
+A file is included once. A second include of the same resolved path is ignored. The included unit may itself contain `#include` directives.
 
 `#include` must appear at the start of a line, after optional spaces or tabs. The path is quoted.
 
 ## Linking a library
 
-Pass each compiled library before the source:
-
 ```bash
-./build/ArctyxTools -g -o ./app ./math.arclib ./app.arc
-./build/ArctyxTools -g -o ./app ./math.so ./app.arc
-```
-
-`--link` is also accepted:
-
-```bash
-./build/ArctyxTools --link math.arclib app.arc app
+./ArctyxTools -g -o ./app ./math.arclib ./app.arc
+./ArctyxTools -g -o ./app ./math.so ./app.arc
+./ArctyxTools --link math.arclib app.arc app
 ```
 
 A project file may list `library=` entries. Relative project paths resolve from the project file. Relative library inputs on the command line resolve from the current directory. A relative `--link` path is resolved from the source file. When the command line names any library, that list replaces the project's `library=` entries.
@@ -43,13 +34,7 @@ A project file may list `library=` entries. Relative project paths resolve from 
 
 ## Static `.arclib` files
 
-An `.arclib` stores:
-
-- `.text` bytes
-- `.data` bytes
-- symbols and signatures
-- relocations
-- template source, when the library defined templates
+An `.arclib` stores `.text` bytes, `.data` bytes, symbols and signatures, relocations, and template source when the library defined templates.
 
 Current libraries are written as format version 6. Version 6 records whether a parameter is a reference and whether a pointer parameter freezes the pointee. The reader still accepts versions 1 through 5.
 
@@ -61,31 +46,24 @@ A shared library written by `--shared` contains native code plus an Arctyx metad
 
 Place the shared library where the consumer can load it at runtime, according to the target OS.
 
-Each image owns its vtables and `$vtable_init`. A consumer does not import a shared library's `Class.$vtable`, `$vtable_init`, or `$vtables_ready`. Objects constructed inside the library keep the library vtable. Objects a consumer instantiates use the consumer vtable.
+Each image owns its vtables. Objects constructed inside the library keep the library vtable. Objects a consumer instantiates use the consumer vtable.
 
 Shared libraries hide:
 
 - `Priv` symbols
-- compiler-generated `$static.*` storage
+- compiler-generated static-local storage
 - file-scope and namespace-scope `Static` symbols
 - string-literal symbols
 
-Class `Static` members remain exported because their names contain a `.`.
+Class `Static` members remain exported.
 
-## Library compile workflow
-
-Library author:
+## Workflow
 
 ```bash
-./build/ArctyxTools --library math.arc math.arclib
-./build/ArctyxTools --shared math.arc math.so
-```
-
-Consumer:
-
-```bash
-./build/ArctyxTools -o app math.arclib app.arc
-./build/ArctyxTools -o app math.so app.arc
+./ArctyxTools --library math.arc math.arclib
+./ArctyxTools --shared math.arc math.so
+./ArctyxTools -o app math.arclib app.arc
+./ArctyxTools -o app math.so app.arc
 ```
 
 Aliases that name a library template must be declared with that template, inside the library. A consumer may use an alias exported by the library. A consumer may not declare a new alias for a library template.

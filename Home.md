@@ -1,11 +1,19 @@
-# Arctyx Wiki
+# Arctyx
 
-This wiki documents **ArctyxTools**, the Arctyx compiler and linker, and the **Arctyx language**.
+Arctyx is a compiled systems language. **ArctyxTools** compiles `.arc` sources and `.arctyx` projects to executables, static `.arclib` libraries, and shared libraries for x64 and AArch64 on Linux, Windows, and macOS.
 
-Heap units ship with ArctyxTools. Application libraries live outside this wiki.
+This wiki is the language and toolchain reference. Heap units ship with ArctyxTools. Application libraries live outside this wiki.
+
+## Start here
+
+1. [Getting Started](Getting-Started) writes, compiles, and runs a first program.
+2. [Building](Building) builds ArctyxTools from source, or unpacks a release package.
+3. [Compiler Usage](Compiler-Usage) lists flags, project files, and output kinds.
+4. [Language Overview](Language-Overview) is the map of the language.
 
 ## Toolchain
 
+- [Getting Started](Getting-Started)
 - [Building](Building)
 - [Compiler Usage](Compiler-Usage)
 - [Targets and Source Files](Targets-and-Source-Files)
@@ -22,6 +30,7 @@ Heap units ship with ArctyxTools. Application libraries live outside this wiki.
 - [Control Flow](Control-Flow)
 - [Functions](Functions)
 - [Classes](Classes)
+- [Inheritance and Interfaces](Inheritance-and-Interfaces)
 - [Structs](Structs)
 - [Visibility, Static, and Const](Visibility-Static-and-Const)
 - [Memory and Heap](Memory-and-Heap)
@@ -39,11 +48,9 @@ Heap units ship with ArctyxTools. Application libraries live outside this wiki.
 Flags come before the input path. Libraries are listed before the source. `-o` names the output.
 
 ```bash
-./build/ArctyxTools Main.arc Main
-./build/ArctyxTools -g -o ./app ./math.arclib ./app.arc
-./build/ArctyxTools path/to/App.arctyx
+./ArctyxTools Main.arc Main
+./ArctyxTools -g -o ./app ./math.arclib ./app.arc
+./ArctyxTools path/to/App.arctyx
 ```
 
-`--arch` defaults to the host architecture. `--target` defaults to the host OS. An `.arctyx` project file supplies `entry`, `output`, `arch`, `target`, `mode`, `kind`, `gui`, `heap`, and `library=`. Command-line flags override the matching project values, including `--release`, `--console`, `--executable`, `--entry`, and `--link`.
-
-An executable needs a global `Main` function. Programs that use `New`, `Del`, or `DelArr` need a heap unit that defines `OperatorNew`, `OperatorDelete`, and `OperatorDeleteArray`. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`. `Null` is the null pointer literal. Keywords and primitive names are case-sensitive. Namespace members use `::`, as in `ehs::Console::Write`. A static method is called as `Box::Count()`. A class may inherit one class and any number of interfaces. `Mv` marks a move source. On Windows, `--gui` selects the GUI subsystem and `--console` selects the console subsystem.
+`--arch` defaults to the host architecture. `--target` defaults to the host OS. Keywords and primitive names are case-sensitive. An executable needs a global `Main`. Programs that use `New`, `Del`, or `DelArr` need a heap unit. If `--heap` is omitted, the compiler loads `Heap` from the folder that contains `ArctyxTools`.
